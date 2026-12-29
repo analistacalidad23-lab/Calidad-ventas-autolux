@@ -260,6 +260,21 @@
       border-bottom: 2px solid var(--toyota-black);
     }
 
+    /* Variante compacta para tabla consolidada 0km junto al gráfico de barras */
+    .data-table-compact { font-size: 0.74rem; }
+    .data-table-compact thead th {
+      font-size: 0.65rem;
+      padding: 0.6rem 0.5rem;
+      line-height: 1.25;
+      vertical-align: bottom;
+    }
+    .data-table-compact thead th.th-wrap {
+      white-space: normal;
+      min-width: 74px;
+      max-width: 96px;
+    }
+    .data-table-compact tbody td { padding: 0.52rem 0.5rem; }
+
     /* Micro barras en tabla */
     .mini-bar-track {
       height: 6px;
@@ -431,7 +446,6 @@
  * 1. CONFIGURACIÓN, PALETA Y CONEXIONES
  * ===================================================================== */
 const COLORS = {
-  // Paleta corporativa base (Toyota)
   red: '#EB0A1E',
   black: '#000000',
   grey: '#58595B',
@@ -439,7 +453,6 @@ const COLORS = {
   greyLight: '#D1D3D4',
   greyTrack: '#ECEEEF',
   white: '#FFFFFF',
-  // Colores semánticos NPS
   npsPromotor: '#2ecc71',
   npsNeutro: '#f1c40f',
   npsDetractor: '#EB0A1E'
@@ -460,8 +473,17 @@ const URLS = {
 const MESES_ES = { 1:'Enero',2:'Febrero',3:'Marzo',4:'Abril',5:'Mayo',6:'Junio',7:'Julio',8:'Agosto',9:'Septiembre',10:'Octubre',11:'Noviembre',12:'Diciembre' };
 const MESES_ORDEN = { Enero:1,Febrero:2,Marzo:3,Abril:4,Mayo:5,Junio:6,Julio:7,Agosto:8,Septiembre:9,Octubre:10,Noviembre:11,Diciembre:12 };
 
+// 5 principales indicadores consolidados (Venta Convencional 0km)
+const TARGET_5_0KM = [
+  { code: '01', label: '01 - Instalaciones',           match: ['instalaciones'] },
+  { code: '02', label: '02 - Atencion Vendedor',       match: ['atencion', 'vendedor'] },
+  { code: '03', label: '03 - Atencion Administracion', match: ['administracion'] },
+  { code: '04', label: '04 - Fecha de Entrega',        match: ['fecha', 'entrega'] },
+  { code: '05', label: '05 - Momento de Entrega',      match: ['momento', 'entrega'] }
+];
+
 /* =====================================================================
- * 2. CONFIGURACIÓN GLOBAL Y PLUGINS DE CHART.JS (ESTILO EJECUTIVO)
+ * 2. CONFIGURACIÓN GLOBAL Y PLUGINS DE CHART.JS
  * ===================================================================== */
 const donutCenterPlugin = {
   id: 'donutCenterText',
@@ -509,7 +531,6 @@ Chart.defaults.color = COLORS.grey;
 Chart.defaults.borderColor = '#ECEEEF';
 Chart.defaults.animation.duration = 450;
 
-// Estilo ejecutivo global de tooltips
 const EXEC_TOOLTIP = {
   backgroundColor: '#111111',
   titleColor: '#FFFFFF',
@@ -546,6 +567,12 @@ const state = {
  * ===================================================================== */
 function esc(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function normHeader(s) {
+  return String(s ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().trim().replace(/\s+/g, ' ');
 }
 
 function isEmpty(v) {
@@ -684,13 +711,6 @@ function calcularNPSTexto(estados) {
   return tot === 0 ? NaN : ((prom - det) / tot) * 100;
 }
 
-function badgeClassEstado(val) {
-  if (val === 'Promotor') return 'text-promotor';
-  if (val === 'Neutro') return 'text-neutro';
-  if (val === 'Detractor') return 'text-detractor';
-  return '';
-}
-
 function npsBadgeHTML(val) {
   const cls = val === 'Promotor' ? 'nps-badge-promotor' : (val === 'Neutro' ? 'nps-badge-neutro' : 'nps-badge-detractor');
   const dot = val === 'Promotor' ? COLORS.npsPromotor : (val === 'Neutro' ? COLORS.npsNeutro : COLORS.npsDetractor);
@@ -725,7 +745,7 @@ function destroyChart(id) {
 }
 
 /* =====================================================================
- * 4. COMPONENTES EJECUTIVOS REUTILIZABLES (GAUGE, MIX BAR, MULTI-SELECT)
+ * 4. COMPONENTES EJECUTIVOS REUTILIZABLES
  * ===================================================================== */
 function renderExecGaugeCard(titulo, metaLabel, valor, objetivo, maxVal, minVal = 0, esNps = false, compact = false) {
   const hasVal = Number.isFinite(valor);
@@ -767,19 +787,13 @@ function renderExecGaugeCard(titulo, metaLabel, valor, objetivo, maxVal, minVal 
       </div>
       <div class="px-4 pt-1 pb-4 flex flex-col items-center">
         <svg viewBox="0 0 300 148" class="w-full ${compact ? 'max-w-[235px]' : 'max-w-[270px]'} h-auto" role="img" aria-label="${esc(titulo)}">
-          <!-- Track base -->
           <path d="${arc(0, 1)}" fill="none" stroke="#ECEEEF" stroke-width="15" stroke-linecap="round" />
-          <!-- Zona objetivo tenue -->
           <path d="${arc(pObj, 1)}" fill="none" stroke="#DCDFE3" stroke-width="15" stroke-linecap="butt" />
-          <!-- Valor actual -->
           ${hasVal && pVal > 0.005 ? `<path d="${arc(0, pVal)}" fill="none" stroke="${colorActual}" stroke-width="15" stroke-linecap="round" />` : ''}
-          <!-- Marca de meta con halo blanco -->
           <line x1="${tx1.toFixed(2)}" y1="${ty1.toFixed(2)}" x2="${tx2.toFixed(2)}" y2="${ty2.toFixed(2)}" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" />
           <line x1="${tx1.toFixed(2)}" y1="${ty1.toFixed(2)}" x2="${tx2.toFixed(2)}" y2="${ty2.toFixed(2)}" stroke="#EB0A1E" stroke-width="3" stroke-linecap="round" />
-          <!-- Extremos -->
           <text x="58" y="143" text-anchor="middle" font-size="10" fill="#8E9093" font-weight="600">${minVal}</text>
           <text x="242" y="143" text-anchor="middle" font-size="10" fill="#8E9093" font-weight="600">${maxVal}</text>
-          <!-- Valor central -->
           <text x="${cx}" y="102" text-anchor="middle" font-size="${compact ? 32 : 36}" font-weight="800" fill="${colorActual}" style="font-variant-numeric:tabular-nums">${hasVal ? valNum.toFixed(1) + sufijo : 'N/D'}</text>
           <text x="${cx}" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="${!hasVal ? '#8E9093' : (ok ? '#000000' : '#EB0A1E')}">vs meta: ${deltaStr}</text>
         </svg>
@@ -1324,17 +1338,37 @@ function procesarDatos() {
       if (candidate >= 0) iNps = candidate;
     }
 
-    const iVend = findColIdx(h, c => c.trim().toLowerCase() === 'asesor de venta', findColIdx(h, c => c.toLowerCase().includes('asesor'), 0));
-    const iSsi = findColIdx(h, c => c.trim().toLowerCase() === 'ssi', findColIdx(h, c => c.toLowerCase().includes('ssi'), 0));
-    const iFecha = findColIdx(h, c => c.trim().toLowerCase() === 'fecha de encuesta', findColIdx(h, c => c.toLowerCase().includes('fecha'), 0));
-    const iSuc = findColIdx(h, c => c.trim().toLowerCase() === 'boca de venta', findColIdx(h, c => c.toLowerCase().includes('boca'), 0));
+    const iVend = findColIdx(h, c => normHeader(c) === 'asesor de venta', findColIdx(h, c => normHeader(c).includes('asesor'), 0));
+    const iSsi = findColIdx(h, c => normHeader(c) === 'ssi', findColIdx(h, c => normHeader(c).includes('ssi'), 0));
+    const iFecha = findColIdx(h, c => normHeader(c) === 'fecha de encuesta', findColIdx(h, c => normHeader(c).includes('fecha'), 0));
+    const iSuc = findColIdx(h, c => normHeader(c) === 'boca de venta', findColIdx(h, c => normHeader(c).includes('boca'), 0));
     const iCli = findColIdx(h, c => /cliente|nombre|razon/i.test(c), 0);
     const iCom = h.length > 30 ? 30 : lastNonEmpty;
 
-    const subIdxs = h.map((c, idx) => ({ c, idx }))
-      .filter(({ c }) => ['01','02','03','04','05','08','09','11'].some(k => c.includes(k)));
-    let atenObj = subIdxs.find(({ c }) => c.toLowerCase().includes('atencion') && c.toLowerCase().includes('vendedor'));
-    if (!atenObj) atenObj = subIdxs.find(({ c }) => c.includes('02'));
+    // Selección estricta de los 5 principales indicadores (excluyendo sub-ítems como 01.1, 02.1, 02.2, 02.3...)
+    const top5Objs = TARGET_5_0KM.map(t => {
+      const reCodeExact = new RegExp(`^${t.code}\\s*[-–:]`);
+      const reSubItem = new RegExp(`^${t.code}\\.\\d`);
+      let idx = h.findIndex(c => {
+        const nc = normHeader(c);
+        return !reSubItem.test(nc) && reCodeExact.test(nc) && t.match.every(k => nc.includes(k));
+      });
+      if (idx < 0) {
+        idx = h.findIndex(c => {
+          const nc = normHeader(c);
+          return !reSubItem.test(nc) && reCodeExact.test(nc);
+        });
+      }
+      if (idx < 0) {
+        idx = h.findIndex(c => {
+          const nc = normHeader(c);
+          return !/^\d{2}\.\d/.test(nc) && t.match.every(k => nc.includes(k));
+        });
+      }
+      return { code: t.code, label: t.label, idx };
+    });
+
+    const atenObj = top5Objs.find(o => o.code === '02' && o.idx >= 0) || null;
 
     const rows = rowsRaw.map(r => {
       const dt = parseDateSmart(r[iFecha], true);
@@ -1345,7 +1379,7 @@ function procesarDatos() {
       const periodo = dt ? toPeriodo(dt) : 'Sin Fecha';
 
       const subVals = {};
-      subIdxs.forEach(({ c, idx }) => { subVals[c] = parseNum(r[idx]); });
+      top5Objs.forEach(o => { subVals[o.label] = o.idx >= 0 ? parseNum(r[o.idx]) : NaN; });
       const npsRaw = r[iNps];
       return {
         cliente: String(r[iCli] ?? '').trim(),
@@ -1365,7 +1399,7 @@ function procesarDatos() {
 
     state.ventas = {
       rows,
-      subCols: subIdxs.map(x => x.c),
+      subCols: top5Objs.map(o => o.label),
       tieneAtencion: Boolean(atenObj),
       meses: sortPeriodos(rows.map(r => r.periodo)),
       bocas: uniqueSorted(rows.map(r => r.sucursal))
@@ -1639,6 +1673,13 @@ function renderTabConvencional() {
     tablaMensual.push(fila);
   });
 
+  // Promedios globales y detección automática de escala (0–10 vs 0–100) para los 5 principales indicadores
+  const top5Stats = subCols.map(c => ({ label: c, val: mean(filt.map(x => x.subVals[c])) }));
+  const validTop5 = top5Stats.map(x => x.val).filter(Number.isFinite);
+  const isEscala10 = validTop5.length ? Math.max(...validTop5) <= 10.5 : true;
+  const metaInd0km = isEscala10 ? OBJ_SSI / 10 : OBJ_SSI;
+  const metaIndStr = isEscala10 ? metaInd0km.toFixed(2) : metaInd0km.toFixed(1);
+
   const validNps = filt.filter(r => r.estadoNps !== 'Sin Dato');
   const cntProm = validNps.filter(r => r.estadoNps === 'Promotor').length;
   const cntNeu  = validNps.filter(r => r.estadoNps === 'Neutro').length;
@@ -1713,33 +1754,63 @@ function renderTabConvencional() {
         <div class="card-body py-3"><div class="h-[155px]"><canvas id="chart_0km_vol"></canvas></div></div>
       </div>
 
-      <div class="card overflow-x-auto mb-6">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Mes</th><th>Q encuestas</th><th>SSI Puro</th><th>NPS dealer</th>
-              ${subCols.map(c => `<th>${esc(c)}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>
-            ${tablaMensual.map(r => `
-              <tr>
-                <td class="font-semibold whitespace-nowrap">${esc(r.Mes)}</td>
-                <td>${r.Q}</td>
-                <td class="${Number.isFinite(r.SSI) ? (r.SSI >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(r.SSI, 1)}</td>
-                <td class="${Number.isFinite(r.NPS) ? (r.NPS >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(r.NPS, 1, '%')}</td>
-                ${subCols.map(c => `<td>${fmt(r.subs[c], 1)}</td>`).join('')}
-              </tr>
-            `).join('')}
-            <tr class="total-row">
-              <td>Total</td>
-              <td>${tablaMensual.reduce((a, b) => a + b.Q, 0)}</td>
-              <td class="${Number.isFinite(ssiActual) ? (ssiActual >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(ssiActual, 1)}</td>
-              <td class="${Number.isFinite(npsActual) ? (npsActual >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(npsActual, 1, '%')}</td>
-              ${subCols.map(c => `<td>${fmt(mean(filt.map(x => x.subVals[c])), 1)}</td>`).join('')}
-            </tr>
-          </tbody>
-        </table>
+      <!-- TABLA CONSOLIDADA + GRÁFICO DE BARRAS DE LOS 5 PRINCIPALES INDICADORES -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-6 items-stretch">
+        <div class="card xl:col-span-7 overflow-hidden flex flex-col">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Consolidado Mensual — SSI, NPS y 5 Indicadores Principales</div>
+              <div class="card-subtitle">Volumen, satisfacción general y apertura de los 5 atributos clave</div>
+            </div>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="data-table data-table-compact">
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th class="text-center">Q enc.</th>
+                  <th class="text-center">SSI Puro</th>
+                  <th class="text-center">NPS dealer</th>
+                  ${subCols.map(c => `<th class="th-wrap text-center">${esc(c)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${tablaMensual.map(r => `
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">${esc(r.Mes)}</td>
+                    <td class="text-center">${r.Q}</td>
+                    <td class="text-center ${Number.isFinite(r.SSI) ? (r.SSI >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(r.SSI, 1)}</td>
+                    <td class="text-center ${Number.isFinite(r.NPS) ? (r.NPS >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(r.NPS, 1, '%')}</td>
+                    ${subCols.map(c => `<td class="text-center">${fmt(r.subs[c], 1)}</td>`).join('')}
+                  </tr>
+                `).join('')}
+                <tr class="total-row">
+                  <td>Total</td>
+                  <td class="text-center">${tablaMensual.reduce((a, b) => a + b.Q, 0)}</td>
+                  <td class="text-center ${Number.isFinite(ssiActual) ? (ssiActual >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(ssiActual, 1)}</td>
+                  <td class="text-center ${Number.isFinite(npsActual) ? (npsActual >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(npsActual, 1, '%')}</td>
+                  ${top5Stats.map(s => `<td class="text-center ${Number.isFinite(s.val) ? (s.val >= metaInd0km ? 'text-ok' : 'text-bad') : ''}">${fmt(s.val, 1)}</td>`).join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card xl:col-span-5 flex flex-col">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Promedio de los 5 Principales Indicadores</div>
+              <div class="card-subtitle">Escala ajustada vs referencia equivalente SSI (${metaIndStr})</div>
+            </div>
+            <div class="flex items-center gap-2.5 text-[10.5px] font-semibold text-[#58595B]">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-black"></span>≥ ${metaIndStr}</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#EB0A1E]"></span>&lt; ${metaIndStr}</span>
+            </div>
+          </div>
+          <div class="card-body flex-1 flex items-center">
+            <div class="w-full h-[290px]"><canvas id="chart_0km_top5"></canvas></div>
+          </div>
+        </div>
       </div>
 
       <div class="section-head"><h3>Distribución y Voz del Cliente NPS (0km)</h3></div>
@@ -1807,9 +1878,112 @@ function renderTabConvencional() {
   drawTrendAreaChart('chart_0km_ssi', labels, tablaMensual.map(r => r.SSI), OBJ_SSI, '', 'SSI Puro', true);
   drawTrendAreaChart('chart_0km_nps', labels, tablaMensual.map(r => r.NPS), OBJ_NPS, '%', 'NPS dealer', false);
   drawVolumeBarChart('chart_0km_vol', labels, tablaMensual.map(r => r.Q));
+  drawTop5Bar0km(top5Stats, metaInd0km, isEscala10);
   drawNpsDonut('chart_0km_pie', cntProm, cntNeu, cntDet, npsActual);
   window.__lastValidNps0km = validNps;
   drawSuc0kmChart();
+}
+
+function drawTop5Bar0km(top5Stats, metaInd, isEscala10) {
+  const cv = document.getElementById('chart_0km_top5');
+  if (!cv) return;
+  destroyChart('chart_0km_top5');
+
+  const valid = top5Stats.map(x => x.val).filter(Number.isFinite);
+  if (!valid.length) return;
+
+  const minRaw = Math.min(...valid, metaInd);
+  const minAxis = isEscala10 ? Math.max(0, Math.floor((minRaw - 0.6) * 2) / 2) : Math.max(0, Math.floor(minRaw - 5));
+  const maxAxis = isEscala10 ? 10.2 : 103;
+  const maxTick = isEscala10 ? 10 : 100;
+  const metaStr = isEscala10 ? metaInd.toFixed(2) : metaInd.toFixed(1);
+
+  charts['chart_0km_top5'] = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels: top5Stats.map(x => x.label),
+      datasets: [{
+        label: 'Promedio',
+        data: top5Stats.map(x => Number.isFinite(x.val) ? x.val : null),
+        backgroundColor: top5Stats.map(x => Number.isFinite(x.val) && x.val >= metaInd ? COLORS.black : COLORS.red),
+        borderRadius: 6,
+        maxBarThickness: 28,
+        datalabels: {
+          display: ctx => Number.isFinite(ctx.dataset.data[ctx.dataIndex]),
+          anchor: 'end',
+          align: 'end',
+          offset: 6,
+          color: ctx => ctx.dataset.data[ctx.dataIndex] >= metaInd ? COLORS.black : COLORS.red,
+          font: { weight: '800', size: 11 },
+          formatter: v => v.toFixed(1)
+        }
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 20, right: 38, left: 2 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed.x;
+              if (!Number.isFinite(v)) return 'Sin datos';
+              const diff = v - metaInd;
+              return `Promedio: ${v.toFixed(2)}  (${diff >= 0 ? '+' : ''}${diff.toFixed(2)} vs meta ${metaStr})`;
+            }
+          }
+        },
+        annotation: {
+          annotations: {
+            metaLine: {
+              type: 'line',
+              xMin: metaInd,
+              xMax: metaInd,
+              borderColor: COLORS.red,
+              borderWidth: 1.8,
+              borderDash: [5, 4],
+              label: {
+                display: true,
+                content: `Meta ${metaStr}`,
+                position: 'start',
+                yAdjust: -14,
+                backgroundColor: COLORS.red,
+                color: '#FFFFFF',
+                font: { size: 9.5, weight: '700' },
+                padding: { top: 2, bottom: 2, left: 6, right: 6 },
+                borderRadius: 4
+              }
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: minAxis,
+          max: maxAxis,
+          border: { display: false },
+          grid: { color: '#ECEEEF' },
+          ticks: {
+            font: { size: 10.5, weight: '500' },
+            color: COLORS.grey,
+            callback: v => v <= maxTick ? Number(v.toFixed(1)) : ''
+          }
+        },
+        y: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            font: { size: 10.5, weight: '600' },
+            color: COLORS.black
+          }
+        }
+      }
+    }
+  });
 }
 
 function setSuc0kmMode(mode) {
@@ -1925,7 +2099,6 @@ function renderTabRanking() {
   resumen.sort((a, b) => b.enc - a.enc || b.ssi - a.ssi);
   const rankHeight = Math.max(320, resumen.length * 34);
 
-  // Efectividad
   let efHTML = '';
   let efData = null;
   if (state.efectividad) {
@@ -2104,7 +2277,6 @@ function renderTabRanking() {
       }
     });
 
-    // Scatter Quadrant: Volumen vs SSI
     const avgEnc = mean(resumen.map(r => r.enc));
     const minSsi = Math.min(...resumen.map(r => r.ssi), OBJ_SSI);
     const maxSsi = Math.max(...resumen.map(r => r.ssi), OBJ_SSI);
@@ -2286,7 +2458,7 @@ function renderTabComisiones() {
     </div>
 
     <div class="section-head mt-2"><h3>Comisiones SSI — Venta Convencional 0km (Meta ${META_ATEN_0KM})</h3></div>
-    ${!v || !v.tieneAtencion ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm mb-6">No se detectó la columna '02 Atencion Vendedor' en los datos.</div>` :
+    ${!v || !v.tieneAtencion ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm mb-6">No se detectó la columna '02 - Atencion Vendedor' en los datos.</div>` :
       com0kmRows.length ? `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div class="card p-4 border-l-4 border-[#58595B]"><div class="text-[11px] font-bold uppercase text-[#58595B]">Vendedores evaluados</div><div class="text-2xl font-extrabold tabular mt-0.5">${com0kmRows.length}</div></div>
@@ -2521,7 +2693,6 @@ function renderTabUsados() {
   drawVolumeBarChart('chart_uct_vol', labels, resU.map(r => r.Q));
   drawNpsDonut('chart_uct_pie', cntProm, cntNeu, cntDet, npsActual);
 
-  // Ranking 5 principales indicadores vs Meta SSI
   const topStats = top5Cols.map(c => ({ name: c, val: mean(filt.map(x => x.topVals[c])) }))
     .filter(x => Number.isFinite(x.val))
     .sort((a, b) => b.val - a.val);
@@ -2588,7 +2759,6 @@ function renderTabTpa() {
   const npsActual = calcularNPSTexto(valid.map(r => r.estadoNps));
   const sucursales = uniqueOrder(valid.map(r => r.sucursal)).filter(s => s.trim() !== '');
 
-  // Scoring TPA
   const dfSco = filt.filter(r => ['ok','pendiente','caido','caído','caida'].includes(r.scoringClean));
   const cantOk = dfSco.filter(r => r.scoringClean === 'ok').length;
   const cantPend = dfSco.filter(r => r.scoringClean === 'pendiente').length;
