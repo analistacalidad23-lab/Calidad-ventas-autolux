@@ -1675,4 +1675,737 @@ function renderTabUsados() {
                 <td>Total</td>
                 <td>${resU.reduce((a, b) => a + b.Q, 0)}</td>
                 <td class="${Number.isFinite(ssiActual) ? (ssiActual >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(ssiActual, 1)}</td>
-                <td class="${Number.isFinite(npsActual) ? (npsActual >= OBJ_NPS ? 'text-ok
+                <td class="${Number.isFinite(npsActual) ? (npsActual >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(npsActual, 1, '%')}</td>
+                ${top5Cols.map(c => `<td>${fmt(mean(filt.map(x => x.topVals[c])), 1)}</td>`).join('')}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="border-[#D9DADB] my-6" />
+        <h3 class="text-lg font-bold text-black mb-3">💬 Distribución y Detalle de NPS (UCT)</h3>
+        <div class="max-w-lg mx-auto card p-4 mb-6"><div class="h-[300px]"><canvas id="chart_uct_pie"></canvas></div></div>
+
+        <h4 class="text-base font-bold text-black mb-3">📋 Registro Detallado de Clientes con Comentarios (UCT)</h4>
+        ${sucursalesUnicas.map(suc => {
+          const list = sortedValid.filter(r => r.sucursal === suc);
+          return `
+            <details class="acc">
+              <summary>📥 Ver clientes detallados - Sucursal ${esc(suc)} (${list.length})</summary>
+              <div class="p-4 divide-y divide-[#E6E7E8]">
+                ${list.map(r => `
+                  <div class="grid grid-cols-1 md:grid-cols-4 gap-2 py-2.5 text-sm">
+                    <div class="font-bold text-black">👤 ${esc(r.cliente)}</div>
+                    <div class="text-[#58595B]">Vendedor: <span class="text-black font-medium">${esc(r.vendedor)}</span> | Nota: <span class="${badgeClassEstado(r.estadoNps)}">${esc(r.npsRaw)}</span></div>
+                    <div class="md:col-span-2 text-black"><span class="font-semibold text-[#58595B]">💬 Comentario:</span> ${esc(r.comentario)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `;
+        }).join('')}
+      ` : `<div class="card p-6 text-sm text-[#58595B]">No hay datos para el período seleccionado.</div>`
+    }
+  `;
+
+  if (!top5Cols.length || !resU.length) return;
+  drawEvolutionChart('chart_uct_evo', 'Evolución de SSI, NPS y Volumen de Encuestas (UCT)',
+    resU.map(r => r.Mes), resU.map(r => r.Q), resU.map(r => r.SSI), resU.map(r => r.NPS),
+    'SSI UCT', 'NPS UCT', OBJ_SSI, OBJ_NPS
+  );
+
+  // Pie NPS UCT (Verde: Promotor, Amarillo: Neutro, Rojo: Detractor)
+  const pieCounts = { Promotor: 0, Neutro: 0, Detractor: 0 };
+  validNps.forEach(r => { if (pieCounts[r.estadoNps] !== undefined) pieCounts[r.estadoNps]++; });
+  destroyChart('chart_uct_pie');
+  charts['chart_uct_pie'] = new Chart(document.getElementById('chart_uct_pie'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Promotor', 'Neutro', 'Detractor'],
+      datasets: [{
+        data: [pieCounts.Promotor, pieCounts.Neutro, pieCounts.Detractor],
+        backgroundColor: [COLORS.npsPromotor, COLORS.npsNeutro, COLORS.npsDetractor],
+        borderColor: '#FFFFFF',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '45%',
+      plugins: {
+        title: { display: true, text: 'Distribución General de NPS (UCT)', font: { size: 15, weight: '700' }, color: COLORS.black },
+        legend: { position: 'bottom' },
+        datalabels: {
+          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+          color: ctx => ctx.chart.data.labels[ctx.dataIndex] === 'Neutro' ? '#000000' : '#FFFFFF',
+          font: { weight: '700', size: 12 },
+          formatter: (val, ctx) => {
+            const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            return sum ? `${((val / sum) * 100).toFixed(1)}%` : '';
+          }
+        }
+      }
+    }
+  });
+}
+
+/* =====================================================================
+ * 12. PESTAÑA 5: PLAN DE AHORRO (INTERNO)
+ * ===================================================================== */
+function renderTabTpa() {
+  const el = document.getElementById('tab_tpa');
+  if (!state.tpa) {
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja de <strong>TPA</strong>. Verifica que el enlace sea correcto.</div>`;
+    return;
+  }
+  const { rows, meses, bocas } = state.tpa;
+  bindMS('mes_tpa', meses, renderTabTpa);
+  bindMS('boca_tpa', bocas, renderTabTpa);
+
+  const filt = rows.filter(r =>
+    (state.filters.mes_tpa.length === 0 || state.filters.mes_tpa.includes(r.mesFiltro)) &&
+    (state.filters.boca_tpa.length === 0 || state.filters.boca_tpa.includes(r.sucursal))
+  );
+
+  const valid = filt.filter(r => ['Promotor','Neutro','Detractor'].includes(r.estadoNps));
+  const OBJ_NPS = 85.0;
+  const npsActual = calcularNPSTexto(valid.map(r => r.estadoNps));
+  const sucursales = uniqueOrder(valid.map(r => r.sucursal)).filter(s => s.trim() !== '');
+
+  // Scoring TPA
+  const dfSco = filt.filter(r => ['ok','pendiente','caido','caído','caida'].includes(r.scoringClean));
+  const cantOk = dfSco.filter(r => r.scoringClean === 'ok').length;
+  const cantPend = dfSco.filter(r => r.scoringClean === 'pendiente').length;
+  const cantCaido = dfSco.filter(r => ['caido','caído','caida'].includes(r.scoringClean)).length;
+  const pctOk = dfSco.length ? (cantOk / dfSco.length) * 100 : 0;
+  const alertas = dfSco.filter(r => ['pendiente','caido','caído','caida'].includes(r.scoringClean));
+
+  const ordenGrav = { Detractor: 1, Neutro: 2, Promotor: 3 };
+  window.__tpaValidGlobal = [...valid].sort((a, b) => (ordenGrav[a.estadoNps] || 9) - (ordenGrav[b.estadoNps] || 9) || a.mesNum - b.mesNum);
+
+  el.innerHTML = `
+    <div class="sticky-filters">
+      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Período y Sucursal (TPA)</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        ${renderMultiSelectHTML('mes_tpa', 'Seleccionar Meses (TPA):', meses, state.filters.mes_tpa)}
+        ${renderMultiSelectHTML('boca_tpa', 'Seleccionar Sucursal (TPA):', bocas, state.filters.boca_tpa)}
+      </div>
+    </div>
+
+    <h3 class="text-lg font-bold text-black">📘 Gestión de Calidad: Toyota Plan de Ahorro (TPA)</h3>
+    <p class="text-sm text-[#58595B] mb-4">Métricas y evolución de satisfacción exclusiva para TPA.</p>
+
+    <h4 class="text-base font-bold text-black mb-3">⏱️ Estado Actual vs Objetivo TPA (Global)</h4>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      ${renderGaugeHTML('NPS Transaccional TPA', `0,8 ptos | Objetivo: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+      <div class="card p-6 border-l-4 border-[#EB0A1E] flex flex-col items-center justify-center text-center">
+        <span class="text-sm font-bold text-[#58595B]">TOTAL DE ENCUESTAS VÁLIDAS (TPA)</span>
+        <span class="text-5xl font-extrabold text-black mt-2">${valid.length}</span>
+      </div>
+    </div>
+
+    <hr class="border-[#D9DADB] my-6" />
+    <h4 class="text-base font-bold text-black mb-3">📊 NPS y Detalle por Sucursal</h4>
+    ${!sucursales.length ? `<div class="card p-5 text-sm text-[#58595B]">No se encontraron sucursales para mostrar con las encuestas seleccionadas.</div>` : `
+      <div class="grid grid-cols-1 ${sucursales.length >= 2 ? 'md:grid-cols-2' : ''} ${sucursales.length >= 3 ? 'xl:grid-cols-3' : ''} gap-4 mb-6">
+        ${sucursales.map((suc, idx) => {
+          const ds = valid.filter(r => r.sucursal === suc);
+          const npsS = calcularNPSTexto(ds.map(r => r.estadoNps));
+          const sortedS = [...ds].sort((a, b) => (ordenGrav[a.estadoNps] || 9) - (ordenGrav[b.estadoNps] || 9) || a.mesNum - b.mesNum);
+          return `
+            <div class="flex flex-col gap-3">
+              ${renderGaugeHTML(`NPS - ${suc}`, `Objetivo: ${OBJ_NPS}%`, npsS, OBJ_NPS, 100, -100, true)}
+              <div class="card p-3"><div class="h-[220px]"><canvas id="chart_tpa_bar_${idx}"></canvas></div></div>
+              <details class="acc">
+                <summary>Ver informe (${esc(suc)})</summary>
+                <div class="overflow-x-auto max-h-[340px]">
+                  <table class="data-table">
+                    <thead><tr><th>Nombre del Suscriptor</th><th>Comentario del Cliente</th><th>Vendedor</th><th>Mes</th><th>Clasificación</th></tr></thead>
+                    <tbody>
+                      ${sortedS.map(r => `
+                        <tr>
+                          <td class="font-medium">${esc(r.cliente)}</td>
+                          <td>${esc(r.comentario)}</td>
+                          <td>${esc(r.vendedor)}</td>
+                          <td>${esc(r.mesFiltro)}</td>
+                          <td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `}
+
+    <hr class="border-[#D9DADB] my-6" />
+    <details class="acc">
+      <summary>📥 Ver tabla general completa y panel de alertas Scoring TPA</summary>
+      <div class="p-4">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-5 items-end">
+          <div class="lg:col-span-3 grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Total</div><div class="text-2xl font-extrabold text-black">${dfSco.length}</div></div>
+            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">OK</div><div class="text-2xl font-extrabold text-black">${cantOk}</div></div>
+            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Pend.</div><div class="text-2xl font-extrabold text-[#58595B]">${cantPend}</div></div>
+            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Caídos</div><div class="text-2xl font-extrabold text-[#EB0A1E]">${cantCaido}</div></div>
+            <div class="card p-3 text-center border-l-4 border-[#EB0A1E]"><div class="text-xs font-semibold text-[#58595B]">% OK</div><div class="text-2xl font-extrabold text-black">${pctOk.toFixed(1)}%</div></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#58595B] mb-1">🔍 Buscar Vendedor / Cliente:</label>
+            <input type="text" value="${esc(state.filters.search_tpa)}" placeholder="Escriba aquí..."
+              oninput="state.filters.search_tpa=this.value; updateTpaGeneralTable();"
+              class="w-full px-3 py-2 text-sm border border-[#C4C6C8] rounded-lg" />
+          </div>
+        </div>
+
+        <h4 class="text-sm font-bold text-black mb-2">📋 Registro Detallado de Clientes (General)</h4>
+        <div class="card overflow-x-auto max-h-[380px] mb-5">
+          <table class="data-table">
+            <thead><tr><th>Nombre del Suscriptor</th><th>Comentario del Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Mes</th><th>Clasificación</th></tr></thead>
+            <tbody id="tpaGeneralTbody"></tbody>
+          </table>
+        </div>
+
+        <hr class="border-[#D9DADB] my-4" />
+        <h5 class="text-sm font-bold text-black mb-2">⚠️ Detalle de Operaciones Pendientes y Caídas</h5>
+        ${alertas.length ? `
+          <div class="card overflow-x-auto max-h-[300px]">
+            <table class="data-table">
+              <thead><tr><th>Vendedor</th><th>Sucursal</th><th>Cliente</th><th>Mes</th><th>Estado Scoring</th></tr></thead>
+              <tbody>
+                ${alertas.map(r => {
+                  const cl = r.scoringClean.includes('caid') ? 'text-bad' : (r.scoringClean.includes('pend') ? 'text-mid' : '');
+                  return `<tr><td>${esc(r.vendedor)}</td><td>${esc(r.sucursal)}</td><td>${esc(r.cliente)}</td><td>${esc(r.mesFiltro)}</td><td class="${cl}">${esc(r.scoringRaw)}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="card p-4 border-l-4 border-black text-sm font-semibold text-black">🎉 ¡Excelente! No hay operaciones pendientes ni caídas en el período seleccionado.</div>`}
+      </div>
+    </details>
+  `;
+
+  updateTpaGeneralTable();
+
+  sucursales.forEach((suc, idx) => {
+    const ds = valid.filter(r => r.sucursal === suc);
+    const counts = [
+      ds.filter(r => r.estadoNps === 'Detractor').length,
+      ds.filter(r => r.estadoNps === 'Neutro').length,
+      ds.filter(r => r.estadoNps === 'Promotor').length
+    ];
+    drawRecuentoBar(`chart_tpa_bar_${idx}`, `Recuento de registros (${suc})`, counts);
+  });
+}
+
+function updateTpaGeneralTable() {
+  const tbody = document.getElementById('tpaGeneralTbody');
+  if (!tbody) return;
+  const q = (state.filters.search_tpa || '').trim().toLowerCase();
+  const list = (window.__tpaValidGlobal || []).filter(r =>
+    !q || r.cliente.toLowerCase().includes(q) || r.vendedor.toLowerCase().includes(q)
+  );
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td class="font-medium">${esc(r.cliente)}</td>
+      <td>${esc(r.comentario)}</td>
+      <td>${esc(r.sucursal)}</td>
+      <td>${esc(r.vendedor)}</td>
+      <td>${esc(r.mesFiltro)}</td>
+      <td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="6" class="text-center text-[#58595B] py-4">Sin registros coincidentes.</td></tr>`;
+}
+
+// Barras horizontales NPS (Rojo: Detractor, Amarillo: Neutro, Verde: Promotor)
+function drawRecuentoBar(canvasId, title, counts) {
+  destroyChart(canvasId);
+  const maxC = Math.max(...counts, 1);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: {
+      labels: ['Detractor', 'Neutro', 'Promotor'],
+      datasets: [{
+        data: counts,
+        backgroundColor: [COLORS.npsDetractor, COLORS.npsNeutro, COLORS.npsPromotor],
+        borderRadius: 3
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: title, font: { size: 13, weight: '700' }, color: COLORS.black },
+        legend: { display: false },
+        datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: COLORS.black, font: { weight: '700', size: 11 } }
+      },
+      scales: {
+        x: { beginAtZero: true, max: maxC * 1.25 + 1, grid: { color: '#E6E7E8' } },
+        y: { title: { display: true, text: 'Tipo de cliente' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+/* =====================================================================
+ * 13. PESTAÑA 6: PLAN DE AHORRO (TASA)
+ * ===================================================================== */
+function categorizarComentario(comentario) {
+  if (isEmpty(comentario)) return 'Sin comentarios';
+  const c = String(comentario).toLowerCase();
+  if (c === 'sin comentarios' || c.trim().length < 4) return 'Sin comentarios';
+  if (['demora','tiempo','tarde','espera','meses','retraso','lento'].some(w => c.includes(w))) return 'Demora en entrega/procesos';
+  if (['cuota','precio','aumento','caro','plata','factura','cobro','pago','dinero'].some(w => c.includes(w))) return 'Cuotas y Precios';
+  if (['atencion','atención','asesor','vendedor','comunicacion','comunicación','respuesta','explicacion','informacion','información'].some(w => c.includes(w))) return 'Atención y Comunicación';
+  if (['tramite','papeles','firma','administrativo','patentamiento','gestoria'].some(w => c.includes(w))) return 'Gestión Administrativa';
+  if (['sorteo','licitacion','licitación','adjudicacion','adjudicación','salir sorteado'].some(w => c.includes(w))) return 'Sorteo y Licitación';
+  if (['taller','repuesto','service','garantia','falla','roto','arreglo'].some(w => c.includes(w))) return 'Posventa y Unidad';
+  return 'Comentario General / Otros';
+}
+
+function renderTabTpa26() {
+  const el = document.getElementById('tab_tpa26');
+  if (!state.tpa26) {
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>TPA26</strong>. Verifica que existan las columnas indicadas.</div>`;
+    return;
+  }
+  const { rows, meses, etapas } = state.tpa26;
+  bindMS('mes_tpa26', meses, renderTabTpa26);
+  bindMS('etapa_tpa26', etapas, renderTabTpa26);
+
+  const filt = rows.filter(r =>
+    (state.filters.mes_tpa26.length === 0 || state.filters.mes_tpa26.includes(r.mesFiltro)) &&
+    (state.filters.etapa_tpa26.length === 0 || state.filters.etapa_tpa26.includes(r.etapa))
+  );
+  const valid = filt.filter(r => ['Promotor','Neutro','Detractor'].includes(r.estadoNps));
+  const OBJ_NPS = 85.0;
+  const npsGlobal = calcularNPSTexto(valid.map(r => r.estadoNps));
+  const etapasUnicas = uniqueOrder(valid.map(r => r.etapa)).filter(e => e.toLowerCase() !== 'nan');
+
+  // Resumen por etapa
+  const resumenEtapa = [];
+  etapasUnicas.forEach(et => {
+    const grp = valid.filter(r => r.etapa === et);
+    resumenEtapa.push({
+      etapa: et,
+      total: grp.length,
+      prom: grp.filter(r => r.estadoNps === 'Promotor').length,
+      neu: grp.filter(r => r.estadoNps === 'Neutro').length,
+      det: grp.filter(r => r.estadoNps === 'Detractor').length,
+      nps: calcularNPSTexto(grp.map(r => r.estadoNps))
+    });
+  });
+  resumenEtapa.sort((a, b) => (Number.isFinite(b.nps) ? b.nps : -999) - (Number.isFinite(a.nps) ? a.nps : -999));
+
+  // Categorización de comentarios
+  const conCom = valid.map(r => ({ ...r, motivo: categorizarComentario(r.comentario) })).filter(r => r.motivo !== 'Sin comentarios');
+  const negs = conCom.filter(r => ['Detractor','Neutro'].includes(r.estadoNps)).sort((a, b) => (a.estadoNps === 'Detractor' ? 1 : 2) - (b.estadoNps === 'Detractor' ? 1 : 2));
+  const poss = conCom.filter(r => r.estadoNps === 'Promotor');
+
+  el.innerHTML = `
+    <div class="sticky-filters">
+      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Período y Etapa (TPA26 - Toyota)</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        ${renderMultiSelectHTML('mes_tpa26', 'Seleccionar Meses (TPA26):', meses, state.filters.mes_tpa26)}
+        ${renderMultiSelectHTML('etapa_tpa26', 'Seleccionar Etapa:', etapas, state.filters.etapa_tpa26)}
+      </div>
+    </div>
+
+    <h3 class="text-lg font-bold text-black">📈 Encuestas de Marca (Toyota - TPA26)</h3>
+    <p class="text-sm text-[#58595B] mb-4">Métricas de satisfacción global y por etapa.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      ${renderGaugeHTML('NPS Transaccional (Global)', `Objetivo: ${OBJ_NPS}%`, npsGlobal, OBJ_NPS, 100, -100, true)}
+      <div class="card p-6 border-l-4 border-[#EB0A1E] flex flex-col items-center justify-center text-center">
+        <span class="text-sm font-bold text-[#58595B]">TOTAL DE ENCUESTAS EVALUADAS</span>
+        <span class="text-5xl font-extrabold text-black mt-2">${valid.length}</span>
+      </div>
+    </div>
+
+    <hr class="border-[#D9DADB] my-6" />
+    <h4 class="text-base font-bold text-black mb-3">📅 Evolución Histórica del NPS por Etapa</h4>
+    ${valid.length ? `<div class="card p-4 mb-6"><div class="h-[340px]"><canvas id="chart_tpa26_evo"></canvas></div></div>` : ''}
+
+    <h4 class="text-base font-bold text-black mb-3">📊 Cuadro Resumen: NPS y Tipos de Cliente por Etapa</h4>
+    ${resumenEtapa.length ? `
+      <div class="card overflow-x-auto mb-6">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Etapa del Plan</th>
+              <th>Total Encuestas</th>
+              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#2ecc71] mr-1 align-middle"></span>Promotores</th>
+              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#f1c40f] mr-1 align-middle"></span>Neutros</th>
+              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#EB0A1E] mr-1 align-middle"></span>Detractores</th>
+              <th>NPS Resultante</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${resumenEtapa.map(r => `
+              <tr>
+                <td class="font-medium">${esc(r.etapa)}</td>
+                <td>${r.total}</td>
+                <td>${r.prom}</td>
+                <td>${r.neu}</td>
+                <td>${r.det}</td>
+                <td class="${Number.isFinite(r.nps) ? (r.nps >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(r.nps, 1, '%')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : `<div class="card p-5 text-sm text-[#58595B] mb-6">Sin registros para los filtros seleccionados.</div>`}
+
+    <hr class="border-[#D9DADB] my-6" />
+    <h4 class="text-base font-bold text-black mb-3">📊 Desglose de NPS por Etapa</h4>
+    <div class="grid grid-cols-1 ${etapasUnicas.length >= 2 ? 'md:grid-cols-2' : ''} ${etapasUnicas.length >= 3 ? 'xl:grid-cols-3' : ''} gap-4 mb-6">
+      ${etapasUnicas.map((et, i) => {
+        const de = valid.filter(r => r.etapa === et);
+        const npsE = calcularNPSTexto(de.map(r => r.estadoNps));
+        return `
+          <div class="flex flex-col gap-3">
+            ${renderGaugeHTML(`NPS - ${et}`, `Objetivo: ${OBJ_NPS}%`, npsE, OBJ_NPS, 100, -100, true)}
+            <div class="card p-3"><div class="h-[220px]"><canvas id="chart_tpa26_bar_${i}"></canvas></div></div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <hr class="border-[#D9DADB] my-6" />
+    <h4 class="text-base font-bold text-black">🧠 Análisis de Comentarios por Tipo de Cliente</h4>
+    <p class="text-xs text-[#58595B] mb-4">Categorización automática basada en palabras clave de los comentarios registrados.</p>
+    ${conCom.length ? `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <h5 class="text-sm font-bold text-black mb-2">Detractores y Neutros</h5>
+          ${negs.length ? `
+            <div class="card p-3 mb-3"><div class="h-[230px]"><canvas id="chart_tpa26_neg"></canvas></div></div>
+            <div class="card overflow-x-auto max-h-[340px]">
+              <table class="data-table">
+                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario Textual</th></tr></thead>
+                <tbody>
+                  ${negs.map(r => `<tr><td class="font-medium">${esc(r.cliente)}</td><td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td><td>${esc(r.motivo)}</td><td>${esc(r.comentario)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="card p-4 border-l-4 border-[#2ecc71] text-sm font-semibold">¡Excelente! No hay comentarios de detractores o neutros.</div>`}
+        </div>
+        <div>
+          <h5 class="text-sm font-bold text-black mb-2">Promotores</h5>
+          ${poss.length ? `
+            <div class="card p-3 mb-3"><div class="h-[230px]"><canvas id="chart_tpa26_pos"></canvas></div></div>
+            <div class="card overflow-x-auto max-h-[340px]">
+              <table class="data-table">
+                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario Textual</th></tr></thead>
+                <tbody>
+                  ${poss.map(r => `<tr><td class="font-medium">${esc(r.cliente)}</td><td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td><td>${esc(r.motivo)}</td><td>${esc(r.comentario)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="card p-4 text-sm text-[#58595B]">Aún no hay comentarios de promotores.</div>`}
+        </div>
+      </div>
+    ` : `<div class="card p-5 text-sm text-[#58595B]">No hay clientes con comentarios textuales para analizar en este período.</div>`}
+  `;
+
+  if (!valid.length) return;
+
+  // Evolución histórica por etapa
+  const mesMap = new Map();
+  [...valid].sort((a, b) => a.mesNum - b.mesNum).forEach(r => {
+    if (!mesMap.has(r.mesFiltro)) mesMap.set(r.mesFiltro, r.mesNum);
+  });
+  const mesLabels = [...mesMap.keys()];
+  const lineColors = [COLORS.black, COLORS.red, COLORS.grey, COLORS.greyMid, '#2B2C2E', '#9E0715'];
+
+  const datasets = etapasUnicas.map((et, i) => {
+    const meta = [];
+    const data = mesLabels.map(m => {
+      const grp = valid.filter(r => r.mesFiltro === m && r.etapa === et);
+      if (!grp.length) { meta.push(null); return null; }
+      const p = grp.filter(r => r.estadoNps === 'Promotor').length;
+      const n = grp.filter(r => r.estadoNps === 'Neutro').length;
+      const d = grp.filter(r => r.estadoNps === 'Detractor').length;
+      meta.push({ p, n, d });
+      return calcularNPSTexto(grp.map(r => r.estadoNps));
+    });
+    const col = lineColors[i % lineColors.length];
+    return {
+      label: et, data, borderColor: col, backgroundColor: col, borderWidth: 2.5, pointRadius: 4, spanGaps: true, meta,
+      datalabels: { display: true, color: COLORS.black, font: { size: 10, weight: '700' }, align: 'top', offset: 4, formatter: v => Number.isFinite(v) ? v.toFixed(1) + '%' : '' }
+    };
+  });
+
+  destroyChart('chart_tpa26_evo');
+  charts['chart_tpa26_evo'] = new Chart(document.getElementById('chart_tpa26_evo'), {
+    type: 'line',
+    data: { labels: mesLabels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'Tendencia Mensual de NPS según Etapa de Plan de Ahorro', font: { size: 15, weight: '700' }, color: COLORS.black },
+        legend: { position: 'top' },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const m = ctx.dataset.meta[ctx.dataIndex];
+              if (!m) return '';
+              return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}% (Prom: ${m.p} | Neu: ${m.n} | Det: ${m.d})`;
+            }
+          }
+        },
+        annotation: {
+          annotations: {
+            obj: {
+              type: 'line', yMin: OBJ_NPS, yMax: OBJ_NPS, borderColor: COLORS.red, borderWidth: 2, borderDash: [4, 4],
+              label: { display: true, content: `Objetivo (${OBJ_NPS}%)`, position: 'end', yAdjust: 14, backgroundColor: COLORS.red, color: '#FFFFFF', font: { size: 10, weight: '700' } }
+            }
+          }
+        }
+      },
+      scales: {
+        y: { min: -100, max: 115, title: { display: true, text: 'NPS (%)' }, grid: { color: ctx => ctx.tick.value === 0 ? COLORS.greyMid : '#E6E7E8', lineWidth: ctx => ctx.tick.value === 0 ? 2 : 1 } },
+        x: { title: { display: true, text: 'Mes de Encuesta' }, grid: { display: false } }
+      }
+    }
+  });
+
+  etapasUnicas.forEach((et, i) => {
+    const de = valid.filter(r => r.etapa === et);
+    const counts = [
+      de.filter(r => r.estadoNps === 'Detractor').length,
+      de.filter(r => r.estadoNps === 'Neutro').length,
+      de.filter(r => r.estadoNps === 'Promotor').length
+    ];
+    drawRecuentoBar(`chart_tpa26_bar_${i}`, 'Recuento de registros', counts);
+  });
+
+  const drawMotivos = (cid, items, color) => {
+    if (!items.length) return;
+    const map = new Map();
+    items.forEach(r => map.set(r.motivo, (map.get(r.motivo) || 0) + 1));
+    const arr = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const maxV = Math.max(...arr.map(x => x[1]), 1);
+    destroyChart(cid);
+    charts[cid] = new Chart(document.getElementById(cid), {
+      type: 'bar',
+      data: { labels: arr.map(x => x[0]), datasets: [{ data: arr.map(x => x[1]), backgroundColor: color, borderRadius: 3 }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: COLORS.black, font: { weight: '700', size: 11 } }
+        },
+        scales: { x: { display: false, max: maxV * 1.25 + 1 }, y: { grid: { display: false } } }
+      }
+    });
+  };
+  drawMotivos('chart_tpa26_neg', negs, COLORS.npsDetractor);
+  drawMotivos('chart_tpa26_pos', poss, COLORS.npsPromotor);
+}
+
+/* =====================================================================
+ * 14. PESTAÑA 7: MYSTERY SHOPPER
+ * ===================================================================== */
+function renderTabMystery() {
+  const el = document.getElementById('tab_mystery');
+  if (!state.mystery) {
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>Mystery26</strong>. Verifica que existan los datos o que el nombre de la hoja sea correcto.</div>`;
+    return;
+  }
+  if (!state.mystery.ok) {
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se encontraron las columnas 'Proyecto', 'Punto de venta' o 'Resultado de auditoria' en la hoja <strong>Mystery26</strong>. Revise los encabezados.</div>`;
+    return;
+  }
+  const { rows, colNames, proyectos, pdvs } = state.mystery;
+  bindMS('myst_proy', proyectos, renderTabMystery);
+  bindMS('myst_pdv', pdvs, renderTabMystery);
+
+  const filt = rows.filter(r =>
+    (state.filters.myst_proy.length === 0 || state.filters.myst_proy.includes(r.proyecto)) &&
+    (state.filters.myst_pdv.length === 0 || state.filters.myst_pdv.includes(r.pdv))
+  );
+
+  el.innerHTML = `
+    <div class="sticky-filters">
+      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Visualización (Mystery Shopper)</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        ${renderMultiSelectHTML('myst_proy', 'Seleccionar Tipo de Mystery (Proyecto):', proyectos, state.filters.myst_proy)}
+        ${renderMultiSelectHTML('myst_pdv', 'Seleccionar Punto de Venta:', pdvs, state.filters.myst_pdv)}
+      </div>
+    </div>
+
+    <h3 class="text-lg font-bold text-black mb-3">🕵️‍♂️ Resultados de Auditoría (Mystery Shopper)</h3>
+    ${filt.length ? `
+      <div class="card p-4 mb-6"><div class="h-[360px]"><canvas id="chart_mystery"></canvas></div></div>
+      <h4 class="text-base font-bold text-black mb-3">📋 Detalle de Evaluaciones</h4>
+      <div class="card overflow-x-auto">
+        <table class="data-table">
+          <thead><tr><th>${esc(colNames.proy)}</th><th>${esc(colNames.pdv)}</th><th>${esc(colNames.res)}</th></tr></thead>
+          <tbody>
+            ${filt.map(r => `<tr><td>${esc(r.proyecto)}</td><td>${esc(r.pdv)}</td><td class="font-semibold">${r.resRaw ? esc(r.resRaw) : '-'}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : `<div class="card p-6 text-sm text-[#58595B]">No hay datos para los filtros seleccionados.</div>`}
+  `;
+
+  if (!filt.length) return;
+  const pdvLabels = uniqueSorted(filt.map(r => r.pdv));
+  const proyLabels = uniqueSorted(filt.map(r => r.proyecto));
+  const palette = [COLORS.black, COLORS.red, COLORS.grey, COLORS.greyMid, '#2B2C2E', '#9E0715'];
+
+  let maxVal = 100;
+  const datasets = proyLabels.map((pr, i) => {
+    const data = pdvLabels.map(pdv => {
+      const m = mean(filt.filter(r => r.pdv === pdv && r.proyecto === pr).map(r => r.resNum));
+      if (Number.isFinite(m) && m * 1.2 > maxVal) maxVal = m * 1.2;
+      return Number.isFinite(m) ? m : null;
+    });
+    return {
+      label: pr, data, backgroundColor: palette[i % palette.length], borderRadius: 3,
+      datalabels: { display: true, anchor: 'end', align: 'top', offset: 2, color: COLORS.black, font: { weight: '700', size: 11 }, formatter: v => Number.isFinite(v) ? v.toFixed(1) + '%' : '' }
+    };
+  });
+
+  destroyChart('chart_mystery');
+  charts['chart_mystery'] = new Chart(document.getElementById('chart_mystery'), {
+    type: 'bar',
+    data: { labels: pdvLabels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'Promedio de Resultado de Auditoría por Punto de Venta y Proyecto', font: { size: 15, weight: '700' }, color: COLORS.black },
+        legend: { position: 'top' }
+      },
+      scales: {
+        y: { beginAtZero: true, max: Math.ceil(maxVal), title: { display: true, text: 'Resultado Promedio (%)' }, grid: { color: '#E6E7E8' } },
+        x: { title: { display: true, text: 'Punto de Venta' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+/* =====================================================================
+ * 15. PESTAÑA 8: CRITERIOS DE PUNTAJE DEP
+ * ===================================================================== */
+function renderTabCriterios() {
+  document.getElementById('tab_criterios').innerHTML = `
+    <h3 class="text-lg font-bold text-black">📋 Criterios de puntaje DEP</h3>
+    <p class="text-sm text-[#58595B] mt-1 mb-4">Resumen de las métricas, puntajes máximos otorgados y porcentajes de alcance para objetivos y comisiones.</p>
+    <hr class="border-[#D9DADB] mb-6" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Ventas 0km -->
+      <div class="card p-5 border-t-4 border-black">
+        <h4 class="text-base font-bold text-black mb-4">🚗 Ventas Convencional (0km)</h4>
+
+        <div class="text-sm font-bold text-black">1. Sales Satisfaction Index (SSI) — <span class="text-[#EB0A1E]">4,5 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>% de Alcance (SSI YTD)</th><th>% Cantidad de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 95,6%</td><td>≥ % Promedio RED</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 95,6%</td><td>&lt; % Promedio RED</td><td>75%</td></tr>
+            <tr><td>95,6% &gt; X ≥ 95%</td><td>≥ % Promedio RED</td><td>75%</td></tr>
+            <tr><td>95,6% &gt; X ≥ 95%</td><td>&lt; % Promedio RED</td><td>50%</td></tr>
+            <tr><td>95% &gt; X ≥ 94,5%</td><td>≥ % Promedio RED</td><td>50%</td></tr>
+            <tr><td>95% &gt; X ≥ 94,5%</td><td>&lt; % Promedio RED</td><td>25%</td></tr>
+            <tr><td>&lt; 94,5%</td><td>-</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+
+        <div class="text-sm font-bold text-black">2. Net Promoter Score (NPS) — <span class="text-[#EB0A1E]">1,2 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>% de Alcance (NPS YTD)</th><th>% de Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 87%</td><td class="font-bold">100%</td></tr>
+            <tr><td>82% &lt; X ≤ 87%</td><td>50%</td></tr>
+            <tr><td>&lt; 82%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+
+        <div class="text-sm font-bold text-black">3. Índice de Contención de Quejas (ICQ) — <span class="text-[#EB0A1E]">1,5 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>Estado (ICQ Ventas)</th><th>% de Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≤ 0,05</td><td class="font-bold">100%</td></tr>
+            <tr><td>0,05 a 0,15</td><td>75%</td></tr>
+            <tr><td>0,15 a 0,30</td><td>50%</td></tr>
+            <tr><td>&gt; 0,30</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Usados UCT -->
+      <div class="card p-5 border-t-4 border-[#58595B]">
+        <h4 class="text-base font-bold text-black mb-4">🚙 Usados Certificados (UCT)</h4>
+
+        <div class="text-sm font-bold text-black">1. Sales Satisfaction Index (SSI) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>Rdo. SSI YTD</th><th>Cant. de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 94,5%</td><td>≥ 30%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 94,5%</td><td>30% - 25%</td><td>75%</td></tr>
+            <tr><td>94,5% - 89%</td><td>≥ 30%</td><td>75%</td></tr>
+            <tr><td>94,5% - 89%</td><td>30% - 25%</td><td>50%</td></tr>
+            <tr><td>&lt; 89%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4">Superar el 89% en el SSI YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
+
+        <div class="text-sm font-bold text-black">2. Net Promoter Score (NPS) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>Rdo. NPS YTD</th><th>Cant. de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 89%</td><td>≥ 30%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 89%</td><td>30% - 25%</td><td>75%</td></tr>
+            <tr><td>89% - 84%</td><td>≥ 30%</td><td>75%</td></tr>
+            <tr><td>89% - 84%</td><td>30% - 25%</td><td>50%</td></tr>
+            <tr><td>&lt; 84%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] italic text-[#58595B] -mt-3">Superar el 84% en el NPS YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
+      </div>
+
+      <!-- TPA -->
+      <div class="card p-5 border-t-4 border-[#EB0A1E]">
+        <h4 class="text-base font-bold text-black mb-4">📘 Toyota Plan de Ahorro (TPA)</h4>
+
+        <div class="text-sm font-bold text-black">1. Índice de Contención de Quejas (ICQ) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>ICQ</th><th>PUNTOS</th></tr></thead>
+          <tbody>
+            <tr><td>≤ 0,10</td><td class="font-bold">100%</td></tr>
+            <tr><td>0,10 &lt; ICQ ≤ 0,30</td><td>75%</td></tr>
+            <tr><td>0,30 &lt; ICQ ≤ 0,60</td><td>50%</td></tr>
+            <tr><td>&gt; 0,60</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4">Condición para Puntuar: Generar al menos 300 suscripciones anuales (evaluado mensualmente).</p>
+
+        <div class="text-sm font-bold text-black">2. NPS Transaccional — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <table class="dep-table">
+          <thead><tr><th>NPS</th><th>Puntos</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 85%</td><td class="font-bold">100%</td></tr>
+            <tr><td>80% - 84,99%</td><td>75%</td></tr>
+            <tr><td>75% - 79,99%</td><td>50%</td></tr>
+            <tr><td>70% - 74,99%</td><td>25%</td></tr>
+            <tr><td>&lt; 70%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] italic text-[#58595B] -mt-3">Mínimo de respuestas: Carteras ≥ 2.000 clientes (17/mes). Carteras &lt; 2.000 clientes (8/mes).</p>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+ * ARRANQUE INICIAL
+ * ===================================================================== */
+document.getElementById('tab_convencional').classList.add('active');
+cargarTodo();
+</script>
+</body>
+</html>
