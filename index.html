@@ -19,10 +19,14 @@
       --toyota-black: #000000;    /* PMS Black C */
       --toyota-grey: #58595B;     /* PMS Black C - 80% TINT */
       --toyota-white: #FFFFFF;    /* White */
-      --bg-page: #F2F2F3;
-      --border-light: #D9DADB;
+      --bg-page: #F4F5F6;
+      --border-light: #E2E4E7;
+      --border-subtle: #ECEEEF;
       --grey-mid: #8E9093;
-      --grey-bar: rgba(88, 89, 91, 0.25);
+      --grey-soft: #F7F8F9;
+      --nps-promotor: #2ecc71;
+      --nps-neutro: #f1c40f;
+      --nps-detractor: #EB0A1E;
     }
 
     * { box-sizing: border-box; }
@@ -32,38 +36,77 @@
       background-color: var(--bg-page);
       color: var(--toyota-black);
       margin: 0;
+      -webkit-font-smoothing: antialiased;
     }
 
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Cards ejecutivas */
     .card {
       background: var(--toyota-white);
       border: 1px solid var(--border-light);
-      border-radius: 0.75rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      border-radius: 0.875rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.035);
     }
 
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 0.925rem;
+      font-weight: 700;
+      color: var(--toyota-black);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .card-subtitle {
+      font-size: 0.725rem;
+      font-weight: 500;
+      color: var(--toyota-grey);
+      margin-top: 0.15rem;
+    }
+
+    .card-body { padding: 1rem 1.25rem 1.15rem; }
+
+    /* Barra de filtros */
     .sticky-filters {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--toyota-white);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border-light);
       border-left: 4px solid var(--toyota-red);
-      border-radius: 0.75rem;
-      padding: 1rem 1.25rem;
+      border-radius: 0.875rem;
+      padding: 0.9rem 1.25rem;
       margin-bottom: 1.5rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    @media (min-width: 1024px) {
+      .sticky-filters {
+        position: sticky;
+        top: 52px;
+        z-index: 25;
+      }
     }
 
+    /* Pestañas */
     .tab-btn {
       white-space: nowrap;
-      padding: 0.75rem 1rem;
-      font-size: 0.8125rem;
+      padding: 0.82rem 1rem;
+      font-size: 0.785rem;
       font-weight: 600;
       color: var(--toyota-grey);
-      border-bottom: 3px solid transparent;
-      transition: all 0.15s ease;
+      border-bottom: 2.5px solid transparent;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
     }
-    .tab-btn:hover { color: var(--toyota-black); background: #F7F7F8; }
+    .tab-btn:hover { color: var(--toyota-black); background: #F7F8F9; }
     .tab-btn.active {
       color: var(--toyota-black);
       border-bottom-color: var(--toyota-red);
@@ -71,28 +114,92 @@
     }
 
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
     .tabs-scroll::-webkit-scrollbar { height: 4px; }
     .tabs-scroll::-webkit-scrollbar-thumb { background: #C4C6C8; border-radius: 99px; }
 
-    /* Multi-select dropdown */
+    /* Pills / Toggle segmentado */
+    .seg-toggle {
+      display: inline-flex;
+      background: #F1F2F4;
+      border-radius: 0.5rem;
+      padding: 2px;
+      border: 1px solid #E2E4E7;
+    }
+    .seg-btn {
+      padding: 0.28rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--toyota-grey);
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: #000000;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-ok { background: #000000; color: #FFFFFF; }
+    .pill-bad { background: #EB0A1E; color: #FFFFFF; }
+    .pill-mid { background: #ECEEEF; color: #58595B; }
+
+    /* Títulos de sección */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 1.75rem 0 0.85rem;
+    }
+    .section-head::before {
+      content: "";
+      width: 4px;
+      height: 1.1rem;
+      background: var(--toyota-red);
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .section-head h3, .section-head h4 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #000000;
+      margin: 0;
+    }
+
+    /* Multi-select */
     .ms-wrap { position: relative; }
     .ms-trigger {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.8125rem;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.8rem;
       background: #FFFFFF;
-      border: 1px solid #C4C6C8;
-      border-radius: 0.5rem;
+      border: 1px solid #CFD2D6;
+      border-radius: 0.55rem;
       color: var(--toyota-black);
       text-align: left;
       cursor: pointer;
+      transition: border-color 0.15s ease;
     }
-    .ms-trigger:hover { border-color: var(--toyota-grey); }
+    .ms-trigger:hover { border-color: #000000; }
     .ms-panel {
       display: none;
       position: absolute;
@@ -101,12 +208,12 @@
       top: calc(100% + 4px);
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 0.5rem;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      border-radius: 0.6rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
       z-index: 60;
       max-height: 260px;
       overflow-y: auto;
-      padding: 0.5rem;
+      padding: 0.45rem;
     }
     .ms-panel.open { display: block; }
     .ms-item {
@@ -114,60 +221,82 @@
       align-items: center;
       gap: 0.5rem;
       padding: 0.35rem 0.5rem;
-      font-size: 0.8125rem;
+      font-size: 0.79rem;
       border-radius: 0.375rem;
       cursor: pointer;
       color: var(--toyota-black);
     }
-    .ms-item:hover { background: #F2F2F3; }
+    .ms-item:hover { background: #F4F5F6; }
     .ms-item input[type="checkbox"] { accent-color: var(--toyota-red); }
 
-    /* Tables */
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    /* Tablas ejecutivas */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.79rem; font-variant-numeric: tabular-nums; }
     .data-table thead th {
-      background: var(--toyota-black);
-      color: var(--toyota-white);
+      background: #111111;
+      color: #FFFFFF;
       font-weight: 600;
-      padding: 0.65rem 0.75rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.7rem 0.85rem;
       text-align: left;
       white-space: nowrap;
       border-bottom: 2px solid var(--toyota-red);
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
     .data-table tbody td {
-      padding: 0.55rem 0.75rem;
-      border-bottom: 1px solid #E6E7E8;
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid #ECEEEF;
       color: var(--toyota-black);
-      vertical-align: top;
+      vertical-align: middle;
     }
-    .data-table tbody tr:hover { background: #F7F7F8; }
+    .data-table tbody tr:hover { background: #F7F8F9; }
     .data-table tbody tr.total-row td {
-      font-weight: 700;
-      background: #EFEFF0;
+      font-weight: 800;
+      background: #F1F2F4;
       border-top: 2px solid var(--toyota-grey);
       border-bottom: 2px solid var(--toyota-black);
     }
 
-    /* Accordion */
+    /* Micro barras en tabla */
+    .mini-bar-track {
+      height: 6px;
+      width: 100%;
+      max-width: 110px;
+      background: #ECEEEF;
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .mini-bar-fill { height: 100%; border-radius: 99px; }
+
+    /* Acordeón */
     details.acc {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 0.5rem;
+      border-radius: 0.75rem;
       margin-bottom: 0.65rem;
       overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.025);
     }
     details.acc summary {
       cursor: pointer;
-      padding: 0.75rem 1rem;
-      font-weight: 600;
-      font-size: 0.875rem;
+      padding: 0.8rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.83rem;
       color: var(--toyota-black);
-      background: #FAFAFA;
+      background: #FAFAFB;
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-left: 3px solid var(--toyota-grey);
+      transition: background 0.15s ease;
     }
+    details.acc summary:hover { background: #F2F3F5; }
     details.acc[open] summary {
       border-bottom: 1px solid var(--border-light);
       border-left-color: var(--toyota-red);
@@ -179,58 +308,58 @@
       font-weight: 700;
       color: var(--toyota-grey);
     }
-    details.acc[open] summary::after {
-      content: "−";
-      color: var(--toyota-red);
-    }
+    details.acc[open] summary::after { content: "−"; color: var(--toyota-red); }
     details.acc summary::-webkit-details-marker { display: none; }
 
-    /* Clases semánticas generales */
+    /* Clases semánticas */
     .text-ok { color: #000000; font-weight: 700; }
     .text-mid { color: #58595B; font-weight: 700; }
     .text-bad { color: #EB0A1E; font-weight: 700; }
-
-    /* Clases semánticas NPS (alto contraste sobre fondo blanco) */
     .text-promotor { color: #1E8449; font-weight: 700; }
-    .text-neutro { color: #B7950B; font-weight: 700; }
+    .text-neutro { color: #9A7D0A; font-weight: 700; }
     .text-detractor { color: #EB0A1E; font-weight: 700; }
 
-    .gauge-header {
-      background: #FFFFFF;
-      border: 1px solid var(--border-light);
-      border-top: 3px solid var(--toyota-black);
-      border-radius: 0.75rem 0.75rem 0 0;
-      padding: 0.65rem 1rem;
-      text-align: center;
+    .nps-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .gauge-body {
-      background: #FFFFFF;
-      border: 1px solid var(--border-light);
-      border-top: none;
-      border-radius: 0 0 0.75rem 0.75rem;
-      padding: 0.5rem 1rem 0.85rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
+    .nps-badge-promotor { background: rgba(46, 204, 113, 0.14); color: #186A3B; }
+    .nps-badge-neutro { background: rgba(241, 196, 15, 0.2); color: #7D6608; }
+    .nps-badge-detractor { background: rgba(235, 10, 30, 0.12); color: #C00818; }
 
-    .dep-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 0.5rem 0 1.25rem; }
+    /* Criterios DEP */
+    .dep-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; margin: 0.5rem 0 1.25rem; font-variant-numeric: tabular-nums; }
     .dep-table th {
-      background: var(--toyota-grey);
+      background: #2C2D30;
       color: #FFFFFF;
       padding: 0.5rem 0.65rem;
       text-align: left;
       font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
     }
     .dep-table td {
-      padding: 0.45rem 0.65rem;
-      border-bottom: 1px solid #E6E7E8;
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid #ECEEEF;
       color: var(--toyota-black);
     }
-    .dep-table tr:nth-child(even) td { background: #F8F8F9; }
+    .dep-table tr:nth-child(even) td { background: #F8F9FA; }
+
+    .scroll-box { max-height: 640px; overflow-y: auto; padding-right: 4px; }
+    .scroll-box::-webkit-scrollbar { width: 6px; }
+    .scroll-box::-webkit-scrollbar-thumb { background: #C4C6C8; border-radius: 99px; }
 
     .loader-spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255,255,255,0.35);
+      width: 15px;
+      height: 15px;
+      border: 2.2px solid rgba(255,255,255,0.35);
       border-top-color: #FFFFFF;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
@@ -243,26 +372,29 @@
   <!-- ENCABEZADO CORPORATIVO -->
   <header class="bg-black text-white border-b-4 border-[#EB0A1E]">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
-          🎯 Tablero de Gestión: Calidad, NPS y Comisiones
-        </h1>
-        <p class="text-xs sm:text-sm text-[#D1D3D4] mt-0.5 font-medium">
-          Seguimiento de Satisfacción y Lealtad del Cliente: 0km, Usados Certificados, TPA y Mystery
-        </p>
+      <div class="flex items-center gap-3.5">
+        <div class="w-1.5 h-10 bg-[#EB0A1E] rounded-full hidden sm:block"></div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            Tablero de Gestión: Calidad, NPS y Comisiones
+          </h1>
+          <p class="text-[11px] sm:text-xs text-[#C4C6C8] mt-0.5 font-medium tracking-wide">
+            AUTOLUX &nbsp;·&nbsp; 0km, Usados Certificados, TPA y Mystery Shopper
+          </p>
+        </div>
       </div>
       <div class="flex items-center gap-3">
-        <span id="syncStatus" class="text-xs text-[#D1D3D4] hidden sm:inline">Conectando...</span>
-        <button id="btnRefresh" onclick="cargarTodo()" class="inline-flex items-center gap-2 bg-[#EB0A1E] hover:bg-[#c80819] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition cursor-pointer">
-          <span id="refreshIcon">🔄</span>
-          <span id="refreshLabel">Actualizar Datos Ahora</span>
+        <span id="syncStatus" class="text-[11px] font-medium text-[#C4C6C8] bg-white/10 px-2.5 py-1 rounded-full hidden sm:inline tabular">Conectando...</span>
+        <button id="btnRefresh" onclick="cargarTodo()" class="inline-flex items-center gap-2 bg-[#EB0A1E] hover:bg-[#c80819] text-white text-xs font-semibold px-4 py-2 rounded-lg transition cursor-pointer shadow-sm">
+          <span id="refreshIcon">↻</span>
+          <span id="refreshLabel">Actualizar Datos</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- NAVEGACIÓN POR PESTAÑAS -->
-  <nav class="bg-white border-b border-[#D9DADB] sticky top-0 z-40">
+  <nav class="bg-white border-b border-[#E2E4E7] sticky top-0 z-40 shadow-[0_1px_6px_rgba(0,0,0,0.03)]">
     <div class="max-w-[1440px] mx-auto px-2 sm:px-6 flex overflow-x-auto tabs-scroll" id="tabsBar">
       <button class="tab-btn active" data-tab="tab_convencional">Venta Convencional 0km - TASA</button>
       <button class="tab-btn" data-tab="tab_ranking">Ranking de vendedores 0km – (TASA)</button>
@@ -276,36 +408,21 @@
   </nav>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
-    <div id="globalLoading" class="card p-10 text-center">
-      <div class="inline-block w-8 h-8 border-4 border-[#D9DADB] border-t-[#EB0A1E] rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-semibold text-[#58595B]">Cargando hojas de Google Sheets...</p>
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 pb-12">
+    <div id="globalLoading" class="card p-12 text-center">
+      <div class="inline-block w-8 h-8 border-4 border-[#E2E4E7] border-t-[#EB0A1E] rounded-full animate-spin mb-3"></div>
+      <p class="text-sm font-semibold text-[#58595B]">Sincronizando hojas de Google Sheets...</p>
     </div>
 
-    <div id="globalError" class="hidden card p-6 border-l-4 border-[#EB0A1E] mb-6 text-sm text-black"></div>
+    <div id="globalError" class="hidden card p-5 border-l-4 border-[#EB0A1E] mb-6 text-sm text-black"></div>
 
-    <!-- PESTAÑA 1: VENTA CONVENCIONAL 0KM -->
     <section id="tab_convencional" class="tab-panel"></section>
-
-    <!-- PESTAÑA 2: RANKING DE VENDEDORES 0KM -->
     <section id="tab_ranking" class="tab-panel"></section>
-
-    <!-- PESTAÑA 3: COMISIONES -->
     <section id="tab_comisiones" class="tab-panel"></section>
-
-    <!-- PESTAÑA 4: USADOS CERTIFICADOS -->
     <section id="tab_usados" class="tab-panel"></section>
-
-    <!-- PESTAÑA 5: PLAN DE AHORRO (INTERNO) -->
     <section id="tab_tpa" class="tab-panel"></section>
-
-    <!-- PESTAÑA 6: PLAN DE AHORRO (TASA) -->
     <section id="tab_tpa26" class="tab-panel"></section>
-
-    <!-- PESTAÑA 7: MYSTERY SHOPPER -->
     <section id="tab_mystery" class="tab-panel"></section>
-
-    <!-- PESTAÑA 8: CRITERIOS DEP -->
     <section id="tab_criterios" class="tab-panel"></section>
   </main>
 
@@ -319,13 +436,13 @@ const COLORS = {
   black: '#000000',
   grey: '#58595B',
   greyMid: '#8E9093',
-  greyLight: '#C4C6C8',
-  greyBar: 'rgba(88, 89, 91, 0.28)',
+  greyLight: '#D1D3D4',
+  greyTrack: '#ECEEEF',
   white: '#FFFFFF',
-  // Colores específicos para clasificación NPS
-  npsPromotor: '#2ecc71',   // Verde - Promotor
-  npsNeutro: '#f1c40f',     // Amarillo - Neutro
-  npsDetractor: '#EB0A1E'   // Rojo - Detractor
+  // Colores semánticos NPS
+  npsPromotor: '#2ecc71',
+  npsNeutro: '#f1c40f',
+  npsDetractor: '#EB0A1E'
 };
 
 const SHEET_ID_VENTAS = "1PGoOlFTN2WuuiEqRk0KPrcLZL6pEcFVeNWo35shsUSA";
@@ -343,7 +460,41 @@ const URLS = {
 const MESES_ES = { 1:'Enero',2:'Febrero',3:'Marzo',4:'Abril',5:'Mayo',6:'Junio',7:'Julio',8:'Agosto',9:'Septiembre',10:'Octubre',11:'Noviembre',12:'Diciembre' };
 const MESES_ORDEN = { Enero:1,Febrero:2,Marzo:3,Abril:4,Mayo:5,Junio:6,Julio:7,Agosto:8,Septiembre:9,Octubre:10,Noviembre:11,Diciembre:12 };
 
-// Registro defensivo de plugins de Chart.js
+/* =====================================================================
+ * 2. CONFIGURACIÓN GLOBAL Y PLUGINS DE CHART.JS (ESTILO EJECUTIVO)
+ * ===================================================================== */
+const donutCenterPlugin = {
+  id: 'donutCenterText',
+  afterDraw(chart) {
+    const cfg = chart.config.options.plugins?.donutCenterText;
+    if (!cfg) return;
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return;
+    const cx = (chartArea.left + chartArea.right) / 2;
+    const cy = (chartArea.top + chartArea.bottom) / 2;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (cfg.label) {
+      ctx.font = "600 10px 'Inter', sans-serif";
+      ctx.fillStyle = COLORS.grey;
+      ctx.fillText(cfg.label.toUpperCase(), cx, cy - 16);
+    }
+    if (cfg.value !== undefined) {
+      ctx.font = "800 22px 'Inter', sans-serif";
+      ctx.fillStyle = cfg.valueColor || COLORS.black;
+      ctx.fillText(cfg.value, cx, cy + 4);
+    }
+    if (cfg.sub) {
+      ctx.font = "600 11px 'Inter', sans-serif";
+      ctx.fillStyle = COLORS.grey;
+      ctx.fillText(cfg.sub, cx, cy + 23);
+    }
+    ctx.restore();
+  }
+};
+
+Chart.register(donutCenterPlugin);
 if (window.ChartDataLabels) {
   Chart.register(window.ChartDataLabels);
   Chart.defaults.set('plugins.datalabels', { display: false });
@@ -353,8 +504,27 @@ try {
   if (ann) Chart.register(ann);
 } catch (e) {}
 
-Chart.defaults.font.family = "'Inter', sans-serif";
-Chart.defaults.color = COLORS.black;
+Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+Chart.defaults.color = COLORS.grey;
+Chart.defaults.borderColor = '#ECEEEF';
+Chart.defaults.animation.duration = 450;
+
+// Estilo ejecutivo global de tooltips
+const EXEC_TOOLTIP = {
+  backgroundColor: '#111111',
+  titleColor: '#FFFFFF',
+  bodyColor: '#E5E7EB',
+  titleFont: { size: 12, weight: '700' },
+  bodyFont: { size: 11.5, weight: '500' },
+  padding: 11,
+  cornerRadius: 8,
+  displayColors: true,
+  boxWidth: 9,
+  boxHeight: 9,
+  boxPadding: 5,
+  borderColor: 'rgba(255,255,255,0.08)',
+  borderWidth: 1
+};
 
 const charts = {};
 let activeTab = 'tab_convencional';
@@ -367,11 +537,12 @@ const state = {
   usados: null,
   efectividad: null,
   mystery: null,
-  filters: {}
+  filters: {},
+  ui: { suc0kmMode: 'pct' }
 };
 
 /* =====================================================================
- * 2. UTILIDADES GENERALES Y CÁLCULOS
+ * 3. UTILIDADES GENERALES Y CÁLCULOS
  * ===================================================================== */
 function esc(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -406,22 +577,41 @@ function capitalize(s) {
   return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 }
 
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.substring(0, 2), 16);
+  const g = parseInt(h.substring(2, 4), 16);
+  const b = parseInt(h.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function makeAreaGradient(ctx, colorHex, topAlpha = 0.16, botAlpha = 0.01) {
+  const { chart } = ctx;
+  if (!chart || !chart.chartArea) return hexToRgba(colorHex, topAlpha);
+  const g = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+  g.addColorStop(0, hexToRgba(colorHex, topAlpha));
+  g.addColorStop(1, hexToRgba(colorHex, botAlpha));
+  return g;
+}
+
+function shortLabel(str, maxLen = 22) {
+  const s = String(str ?? '').trim();
+  return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
+}
+
 function parseDateSmart(rawVal, dayFirst = true) {
   if (isEmpty(rawVal)) return null;
   const s = String(rawVal).trim();
 
-  // Formato Google Visualization Date(y,m,d)
   const gviz = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
   if (gviz) return new Date(+gviz[1], +gviz[2], +gviz[3]);
 
-  // Formato ISO YYYY-MM-DD o YYYY/MM/DD
   const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
   if (iso) {
     const d = new Date(+iso[1], +iso[2] - 1, +iso[3]);
     return Number.isNaN(d.getTime()) ? null : d;
   }
 
-  // Formato D/M/YYYY o M/D/YYYY
   const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
   if (dmy) {
     const p1 = +dmy[1], p2 = +dmy[2];
@@ -501,6 +691,12 @@ function badgeClassEstado(val) {
   return '';
 }
 
+function npsBadgeHTML(val) {
+  const cls = val === 'Promotor' ? 'nps-badge-promotor' : (val === 'Neutro' ? 'nps-badge-neutro' : 'nps-badge-detractor');
+  const dot = val === 'Promotor' ? COLORS.npsPromotor : (val === 'Neutro' ? COLORS.npsNeutro : COLORS.npsDetractor);
+  return `<span class="nps-badge ${cls}"><span style="width:7px;height:7px;border-radius:99px;background:${dot};display:inline-block"></span>${esc(val)}</span>`;
+}
+
 function findColIdx(headers, predicate, fallbackIdx = 0) {
   const i = headers.findIndex(predicate);
   return i >= 0 ? i : fallbackIdx;
@@ -529,19 +725,21 @@ function destroyChart(id) {
 }
 
 /* =====================================================================
- * 3. COMPONENTE RELOJ (GAUGE SVG)
+ * 4. COMPONENTES EJECUTIVOS REUTILIZABLES (GAUGE, MIX BAR, MULTI-SELECT)
  * ===================================================================== */
-function renderGaugeHTML(titulo, subtitulo, valor, objetivo, maxVal, minVal = 0, esNps = false) {
-  const valNum = Number.isFinite(valor) ? valor : 0;
-  const clamped = Math.max(minVal, Math.min(maxVal, valNum));
-  const colorActual = valNum >= objetivo ? COLORS.black : COLORS.red;
+function renderExecGaugeCard(titulo, metaLabel, valor, objetivo, maxVal, minVal = 0, esNps = false, compact = false) {
+  const hasVal = Number.isFinite(valor);
+  const valNum = hasVal ? valor : 0;
+  const ok = hasVal && valNum >= objetivo;
+  const colorActual = !hasVal ? COLORS.greyMid : (ok ? COLORS.black : COLORS.red);
   const sufijo = esNps ? '%' : '';
-  const delta = valNum - objetivo;
-  const deltaPrefix = delta >= 0 ? '▲ +' : '▼ ';
-  const deltaColor = delta >= 0 ? COLORS.black : COLORS.red;
+  const delta = hasVal ? (valNum - objetivo) : NaN;
+  const deltaStr = Number.isFinite(delta) ? `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}${sufijo}` : '—';
+  const pillCls = !hasVal ? 'pill-mid' : (ok ? 'pill-ok' : 'pill-bad');
+  const pillTxt = !hasVal ? 'SIN DATO' : (ok ? '▲ EN META' : '▼ BAJO META');
 
   const pct = v => (Math.max(minVal, Math.min(maxVal, v)) - minVal) / (maxVal - minVal);
-  const cx = 150, cy = 128, r = 96;
+  const cx = 150, cy = 124, r = 92;
   const angle = p => Math.PI * (1 - p);
   const pt = (p, rad = r) => {
     const a = angle(p);
@@ -554,35 +752,108 @@ function renderGaugeHTML(titulo, subtitulo, valor, objetivo, maxVal, minVal = 0,
   };
 
   const pObj = pct(objetivo);
-  const pVal = pct(clamped);
-  const [tx1, ty1] = pt(pObj, r - 18);
-  const [tx2, ty2] = pt(pObj, r + 18);
+  const pVal = pct(valNum);
+  const [tx1, ty1] = pt(pObj, r - 14);
+  const [tx2, ty2] = pt(pObj, r + 14);
 
   return `
-    <div>
-      <div class="gauge-header">
-        <div class="text-sm sm:text-base font-bold text-black">${esc(titulo)}</div>
-        <div class="text-xs sm:text-sm font-semibold text-[#EB0A1E] mt-0.5">${esc(subtitulo)}</div>
+    <div class="card flex flex-col justify-between overflow-hidden" style="border-top: 3px solid ${colorActual};">
+      <div class="px-5 pt-4 pb-1 flex items-start justify-between gap-2">
+        <div>
+          <div class="text-sm font-bold text-black tracking-tight">${esc(titulo)}</div>
+          <div class="text-[11px] font-medium text-[#58595B] mt-0.5">${esc(metaLabel)}</div>
+        </div>
+        <span class="status-pill ${pillCls}">${pillTxt}</span>
       </div>
-      <div class="gauge-body flex flex-col items-center">
-        <svg viewBox="0 0 300 155" class="w-full max-w-[320px] h-auto" role="img" aria-label="${esc(titulo)}">
-          <path d="${arc(0, pObj)}" fill="none" stroke="#EFEFF0" stroke-width="22" stroke-linecap="butt" />
-          <path d="${arc(pObj, 1)}" fill="none" stroke="#D9DADB" stroke-width="22" stroke-linecap="butt" />
-          ${pVal > 0 ? `<path d="${arc(0, pVal)}" fill="none" stroke="${colorActual}" stroke-width="22" stroke-linecap="butt" />` : ''}
-          <line x1="${tx1.toFixed(2)}" y1="${ty1.toFixed(2)}" x2="${tx2.toFixed(2)}" y2="${ty2.toFixed(2)}" stroke="#EB0A1E" stroke-width="3.5" />
-          <text x="54" y="148" text-anchor="middle" font-size="11" fill="#58595B" font-weight="600">${minVal}</text>
-          <text x="246" y="148" text-anchor="middle" font-size="11" fill="#58595B" font-weight="600">${maxVal}</text>
-          <text x="${cx}" y="108" text-anchor="middle" font-size="34" font-weight="800" fill="${colorActual}">${Number.isFinite(valor) ? valNum.toFixed(1) + sufijo : '0' + sufijo}</text>
-          <text x="${cx}" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="${deltaColor}">${deltaPrefix}${delta.toFixed(1)}</text>
+      <div class="px-4 pt-1 pb-4 flex flex-col items-center">
+        <svg viewBox="0 0 300 148" class="w-full ${compact ? 'max-w-[235px]' : 'max-w-[270px]'} h-auto" role="img" aria-label="${esc(titulo)}">
+          <!-- Track base -->
+          <path d="${arc(0, 1)}" fill="none" stroke="#ECEEEF" stroke-width="15" stroke-linecap="round" />
+          <!-- Zona objetivo tenue -->
+          <path d="${arc(pObj, 1)}" fill="none" stroke="#DCDFE3" stroke-width="15" stroke-linecap="butt" />
+          <!-- Valor actual -->
+          ${hasVal && pVal > 0.005 ? `<path d="${arc(0, pVal)}" fill="none" stroke="${colorActual}" stroke-width="15" stroke-linecap="round" />` : ''}
+          <!-- Marca de meta con halo blanco -->
+          <line x1="${tx1.toFixed(2)}" y1="${ty1.toFixed(2)}" x2="${tx2.toFixed(2)}" y2="${ty2.toFixed(2)}" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" />
+          <line x1="${tx1.toFixed(2)}" y1="${ty1.toFixed(2)}" x2="${tx2.toFixed(2)}" y2="${ty2.toFixed(2)}" stroke="#EB0A1E" stroke-width="3" stroke-linecap="round" />
+          <!-- Extremos -->
+          <text x="58" y="143" text-anchor="middle" font-size="10" fill="#8E9093" font-weight="600">${minVal}</text>
+          <text x="242" y="143" text-anchor="middle" font-size="10" fill="#8E9093" font-weight="600">${maxVal}</text>
+          <!-- Valor central -->
+          <text x="${cx}" y="102" text-anchor="middle" font-size="${compact ? 32 : 36}" font-weight="800" fill="${colorActual}" style="font-variant-numeric:tabular-nums">${hasVal ? valNum.toFixed(1) + sufijo : 'N/D'}</text>
+          <text x="${cx}" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="${!hasVal ? '#8E9093' : (ok ? '#000000' : '#EB0A1E')}">vs meta: ${deltaStr}</text>
         </svg>
       </div>
     </div>
   `;
 }
 
-/* =====================================================================
- * 4. COMPONENTE MULTI-SELECT
- * ===================================================================== */
+function renderMixCard(titulo, subtitulo, total, prom, neu, det) {
+  const sum = prom + neu + det;
+  const pProm = sum ? (prom / sum) * 100 : 0;
+  const pNeu = sum ? (neu / sum) * 100 : 0;
+  const pDet = sum ? (det / sum) * 100 : 0;
+
+  return `
+    <div class="card flex flex-col justify-between p-5" style="border-top: 3px solid #58595B;">
+      <div>
+        <div class="text-sm font-bold text-black tracking-tight">${esc(titulo)}</div>
+        <div class="text-[11px] font-medium text-[#58595B] mt-0.5">${esc(subtitulo)}</div>
+        <div class="mt-4 flex items-baseline gap-2.5">
+          <span class="text-4xl font-extrabold text-black tabular tracking-tight">${total}</span>
+          <span class="text-xs font-semibold text-[#58595B]">encuestas evaluadas</span>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="w-full h-3 bg-[#ECEEEF] rounded-full overflow-hidden flex gap-0.5">
+          ${pProm > 0 ? `<div style="width:${pProm}%;background:${COLORS.npsPromotor}" title="Promotores: ${prom} (${pProm.toFixed(1)}%)"></div>` : ''}
+          ${pNeu > 0 ? `<div style="width:${pNeu}%;background:${COLORS.npsNeutro}" title="Neutros: ${neu} (${pNeu.toFixed(1)}%)"></div>` : ''}
+          ${pDet > 0 ? `<div style="width:${pDet}%;background:${COLORS.npsDetractor}" title="Detractores: ${det} (${pDet.toFixed(1)}%)"></div>` : ''}
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 text-[11px] tabular">
+          <div>
+            <div class="flex items-center gap-1.5 text-[#58595B] font-medium"><span class="w-2 h-2 rounded-full bg-[#2ecc71]"></span>Prom.</div>
+            <div class="font-bold text-black mt-0.5">${prom} <span class="text-[#8E9093] font-medium">(${pProm.toFixed(0)}%)</span></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 text-[#58595B] font-medium"><span class="w-2 h-2 rounded-full bg-[#f1c40f]"></span>Neutro</div>
+            <div class="font-bold text-black mt-0.5">${neu} <span class="text-[#8E9093] font-medium">(${pNeu.toFixed(0)}%)</span></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 text-[#58595B] font-medium"><span class="w-2 h-2 rounded-full bg-[#EB0A1E]"></span>Detrac.</div>
+            <div class="font-bold text-black mt-0.5">${det} <span class="text-[#8E9093] font-medium">(${pDet.toFixed(0)}%)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLegendListHTML(items) {
+  const sum = items.reduce((a, b) => a + b.value, 0);
+  return `
+    <div class="flex flex-col gap-3 w-full">
+      ${items.map(it => {
+        const pct = sum ? ((it.value / sum) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="p-2.5 rounded-lg bg-[#F7F8F9] border border-[#ECEEEF]">
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-2 font-semibold text-black">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${it.color}"></span>
+                ${esc(it.label)}
+              </span>
+              <span class="font-extrabold text-black tabular">${it.value} <span class="text-[#58595B] font-semibold">(${pct}%)</span></span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full bg-[#E6E8EA] rounded-full overflow-hidden">
+              <div style="width:${pct}%;height:100%;background:${it.color};border-radius:99px"></div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderMultiSelectHTML(id, label, options, selected) {
   const selSet = new Set(selected);
   const summary = selected.length === 0
@@ -593,13 +864,13 @@ function renderMultiSelectHTML(id, label, options, selected) {
 
   return `
     <div class="ms-wrap" data-ms-id="${esc(id)}">
-      <label class="block text-xs font-semibold text-[#58595B] mb-1">${esc(label)}</label>
+      <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] mb-1">${esc(label)}</label>
       <button type="button" class="ms-trigger" onclick="toggleMS(event, '${esc(id)}')">
         <span class="truncate pr-2 font-medium">${esc(summary)}</span>
-        <span class="text-[#58595B] text-[10px]">▼</span>
+        <span class="text-[#8E9093] text-[10px]">▼</span>
       </button>
       <div class="ms-panel" id="ms-panel-${esc(id)}">
-        <div class="flex justify-between items-center pb-1.5 mb-1.5 border-b border-[#E6E7E8] px-1">
+        <div class="flex justify-between items-center pb-1.5 mb-1.5 border-b border-[#ECEEEF] px-1">
           <button type="button" class="text-[11px] font-bold text-black hover:text-[#EB0A1E]" onclick="msSelectAll('${esc(id)}', true)">Todos</button>
           <button type="button" class="text-[11px] font-bold text-[#58595B] hover:text-[#EB0A1E]" onclick="msSelectAll('${esc(id)}', false)">Ninguno</button>
         </div>
@@ -642,7 +913,338 @@ function msSelectAll(id, all) {
 }
 
 /* =====================================================================
- * 5. DESCARGA Y PARSEO DE GOOGLE SHEETS
+ * 5. CONSTRUCTORES DE GRÁFICOS EJECUTIVOS REUTILIZABLES
+ * ===================================================================== */
+function drawTrendAreaChart(canvasId, labels, values, meta, suffix, seriesName, isSsi = true) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  destroyChart(canvasId);
+
+  const valid = values.filter(Number.isFinite);
+  let yMin, yMax;
+  if (isSsi) {
+    const lo = valid.length ? Math.min(...valid, meta) : 85;
+    const hi = valid.length ? Math.max(...valid, meta) : 100;
+    yMin = Math.max(0, Math.floor(lo - 2.5));
+    yMax = Math.min(102, Math.ceil(hi + 1.8));
+    if (yMax - yMin < 5) yMin = Math.max(0, yMax - 6);
+  } else {
+    const lo = valid.length ? Math.min(...valid, meta) : 0;
+    const hi = valid.length ? Math.max(...valid, meta) : 100;
+    const pad = Math.max(10, (hi - lo) * 0.28);
+    yMin = Math.max(-100, Math.floor((lo - pad) / 10) * 10);
+    yMax = Math.min(115, Math.ceil((hi + pad) / 10) * 10);
+    if (yMax - yMin < 30) { yMin = Math.max(-100, yMin - 15); yMax = Math.min(115, yMax + 15); }
+  }
+
+  const lineColor = isSsi ? COLORS.black : COLORS.grey;
+
+  charts[canvasId] = new Chart(cv, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: seriesName,
+        data: values,
+        borderColor: lineColor,
+        borderWidth: 2.8,
+        fill: true,
+        backgroundColor: ctx => makeAreaGradient(ctx, lineColor, isSsi ? 0.12 : 0.16, 0.01),
+        tension: 0.28,
+        spanGaps: true,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBorderColor: '#FFFFFF',
+        pointBorderWidth: 2,
+        pointBackgroundColor: ctx => {
+          const v = ctx.raw;
+          if (!Number.isFinite(v)) return 'transparent';
+          return v >= meta ? COLORS.black : COLORS.red;
+        },
+        datalabels: {
+          display: ctx => Number.isFinite(ctx.dataset.data[ctx.dataIndex]),
+          align: 'top',
+          offset: 7,
+          color: ctx => ctx.dataset.data[ctx.dataIndex] >= meta ? COLORS.black : COLORS.red,
+          font: { weight: '700', size: 10.5 },
+          formatter: v => `${v.toFixed(1)}${suffix}`
+        }
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 18, right: 16, left: 2 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed.y;
+              if (!Number.isFinite(v)) return `${seriesName}: N/D`;
+              const diff = v - meta;
+              return `${seriesName}: ${v.toFixed(1)}${suffix}  (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} vs meta)`;
+            }
+          }
+        },
+        annotation: {
+          annotations: {
+            targetLine: {
+              type: 'line',
+              yMin: meta, yMax: meta,
+              borderColor: COLORS.red,
+              borderWidth: 1.8,
+              borderDash: [5, 5],
+              label: {
+                display: true,
+                content: `Meta ${meta}${suffix}`,
+                position: 'end',
+                yAdjust: -10,
+                backgroundColor: COLORS.red,
+                color: '#FFFFFF',
+                font: { size: 9.5, weight: '700' },
+                padding: { top: 2, bottom: 2, left: 6, right: 6 },
+                borderRadius: 4
+              }
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: '#E2E4E7' },
+          ticks: { font: { size: 10.5, weight: '500' }, color: COLORS.grey, maxRotation: 30 }
+        },
+        y: {
+          min: yMin,
+          max: yMax,
+          border: { display: false },
+          grid: { color: '#ECEEEF', tickLength: 0 },
+          ticks: {
+            font: { size: 10.5, weight: '500' },
+            color: COLORS.grey,
+            padding: 8,
+            callback: v => v <= 100 ? `${v}${suffix}` : ''
+          }
+        }
+      }
+    }
+  });
+}
+
+function drawVolumeBarChart(canvasId, labels, qArr) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  destroyChart(canvasId);
+  const peak = Math.max(...qArr, 0);
+  const yMax = Math.max(5, Math.ceil(peak * 1.28));
+
+  charts[canvasId] = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Cant. Encuestas',
+        data: qArr,
+        backgroundColor: qArr.map(v => v === peak && peak > 0 ? COLORS.black : '#C2C5C9'),
+        hoverBackgroundColor: COLORS.red,
+        borderRadius: { topLeft: 6, topRight: 6 },
+        maxBarThickness: 46,
+        datalabels: {
+          display: true,
+          anchor: 'end',
+          align: 'top',
+          offset: 2,
+          color: qArr.map(v => v === peak && peak > 0 ? COLORS.black : COLORS.grey),
+          font: { weight: '700', size: 10.5 }
+        }
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 14 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: { label: ctx => `Encuestas: ${ctx.parsed.y}` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: '#E2E4E7' }, ticks: { font: { size: 10.5 }, color: COLORS.grey } },
+        y: { beginAtZero: true, max: yMax, border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { maxTicksLimit: 4, precision: 0, font: { size: 10 }, color: COLORS.greyMid } }
+      }
+    }
+  });
+}
+
+function drawNpsDonut(canvasId, prom, neu, det, npsVal) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  destroyChart(canvasId);
+  const total = prom + neu + det;
+
+  charts[canvasId] = new Chart(cv, {
+    type: 'doughnut',
+    data: {
+      labels: ['Promotor', 'Neutro', 'Detractor'],
+      datasets: [{
+        data: [prom, neu, det],
+        backgroundColor: [COLORS.npsPromotor, COLORS.npsNeutro, COLORS.npsDetractor],
+        borderColor: '#FFFFFF',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed;
+              const pct = total ? ((v / total) * 100).toFixed(1) : '0.0';
+              return `${ctx.label}: ${v} (${pct}%)`;
+            }
+          }
+        },
+        donutCenterText: {
+          label: 'NPS Global',
+          value: Number.isFinite(npsVal) ? `${npsVal.toFixed(1)}%` : 'N/D',
+          valueColor: Number.isFinite(npsVal) && npsVal < 0 ? COLORS.red : COLORS.black,
+          sub: `${total} enc.`
+        }
+      }
+    }
+  });
+}
+
+function drawRecuentoBar(canvasId, counts) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  destroyChart(canvasId);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const maxC = Math.max(...counts, 1);
+
+  charts[canvasId] = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels: ['Promotor', 'Neutro', 'Detractor'],
+      datasets: [{
+        data: [counts[2], counts[1], counts[0]],
+        backgroundColor: [COLORS.npsPromotor, COLORS.npsNeutro, COLORS.npsDetractor],
+        borderRadius: 6,
+        maxBarThickness: 28,
+        datalabels: {
+          display: true,
+          anchor: 'end',
+          align: 'end',
+          offset: 5,
+          color: COLORS.black,
+          font: { weight: '700', size: 10.5 },
+          formatter: v => {
+            const p = total ? ((v / total) * 100).toFixed(0) : 0;
+            return `${v} (${p}%)`;
+          }
+        }
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 56 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            label: ctx => {
+              const p = total ? ((ctx.parsed.x / total) * 100).toFixed(1) : '0.0';
+              return `${ctx.label}: ${ctx.parsed.x} registros (${p}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, max: maxC * 1.25 + 0.5, border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { precision: 0, maxTicksLimit: 4, font: { size: 10 }, color: COLORS.greyMid } },
+        y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: COLORS.black } }
+      }
+    }
+  });
+}
+
+function drawDivergingChart(canvasId, labels, diffs, metaLabel, unit) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  destroyChart(canvasId);
+  const absMax = Math.max(...diffs.map(Math.abs), 1);
+  const padMax = Math.ceil(absMax * 1.32);
+
+  charts[canvasId] = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: `Desvío vs ${metaLabel}`,
+        data: diffs,
+        backgroundColor: diffs.map(v => v >= 0 ? COLORS.black : COLORS.red),
+        borderRadius: 5,
+        maxBarThickness: 24,
+        datalabels: {
+          display: true,
+          color: diffs.map(v => v >= 0 ? COLORS.black : COLORS.red),
+          font: { size: 10, weight: '700' },
+          anchor: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+          align: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+          offset: 4,
+          formatter: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}${unit}`
+        }
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { left: 10, right: 18 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            label: ctx => `Desvío vs ${metaLabel}: ${ctx.parsed.x >= 0 ? '+' : ''}${ctx.parsed.x.toFixed(1)}${unit}`
+          }
+        },
+        annotation: {
+          annotations: {
+            zeroLine: { type: 'line', xMin: 0, xMax: 0, borderColor: '#000000', borderWidth: 1.8 }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: -padMax,
+          max: padMax,
+          border: { display: false },
+          grid: { color: '#ECEEEF' },
+          ticks: { font: { size: 10 }, color: COLORS.grey, callback: v => `${v > 0 ? '+' : ''}${v}${unit}` }
+        },
+        y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10.5, weight: '600' }, color: COLORS.black } }
+      }
+    }
+  });
+}
+
+/* =====================================================================
+ * 6. DESCARGA Y PARSEO DE GOOGLE SHEETS
  * ===================================================================== */
 async function fetchSheet(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -678,7 +1280,7 @@ async function cargarTodo() {
   const errBox = document.getElementById('globalError');
   if (errores.length && (!raw.ventas || !raw.ventas.rows.length)) {
     errBox.classList.remove('hidden');
-    errBox.innerHTML = `<strong>No se pudo conectar con la base de datos:</strong> ${esc(errores.join(' | '))}. Verificá que las hojas tengan lectura pública por enlace y que la página esté publicada en HTTPS (por ejemplo GitHub Pages).`;
+    errBox.innerHTML = `<strong>No se pudo conectar con la base de datos:</strong> ${esc(errores.join(' | '))}. Verificá que las hojas tengan acceso público de lectura y que la página esté publicada en HTTPS.`;
   } else {
     errBox.classList.add('hidden');
   }
@@ -690,12 +1292,12 @@ async function cargarTodo() {
   const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
   status.textContent = `Actualizado ${hora}`;
   btn.disabled = false;
-  icon.textContent = '🔄';
-  label.textContent = 'Actualizar Datos Ahora';
+  icon.textContent = '↻';
+  label.textContent = 'Actualizar Datos';
 }
 
 /* =====================================================================
- * 6. PROCESAMIENTO GLOBAL DE LAS 6 HOJAS
+ * 7. PROCESAMIENTO GLOBAL DE LAS 6 HOJAS
  * ===================================================================== */
 function procesarDatos() {
   // --- VENTAS26 (0km) ---
@@ -703,7 +1305,6 @@ function procesarDatos() {
     const h = raw.ventas.headers;
     const rowsRaw = raw.ventas.rows;
 
-    // Detección segura de columna NPS: respeta la última no vacía y respalda buscando NPS/Recomendación si no trae datos válidos
     const esColNpsValida = (colIdx) => {
       if (colIdx < 0 || colIdx >= h.length) return false;
       return rowsRaw.some(r => {
@@ -893,8 +1494,8 @@ function procesarDatos() {
         if (isEmpty(periodo)) periodo = 'Sin Fecha';
         return {
           periodo,
-          sucursal: String(r[7] ?? '').trim(),
-          asesor: String(r[8] ?? '').trim(),
+          sucursal: isEmpty(r[7]) ? 'Sin Sucursal' : String(r[7]).trim(),
+          asesor: isEmpty(r[8]) ? 'Sin Asesor' : String(r[8]).trim(),
           estado: est
         };
       })
@@ -970,7 +1571,7 @@ function bindMS(id, opts, cb) {
 }
 
 /* =====================================================================
- * 7. CAMBIO DE PESTAÑAS
+ * 8. CAMBIO DE PESTAÑAS
  * ===================================================================== */
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -997,7 +1598,7 @@ function renderActiveTab() {
 }
 
 /* =====================================================================
- * 8. PESTAÑA 1: VENTA CONVENCIONAL 0KM - TASA
+ * 9. PESTAÑA 1: VENTA CONVENCIONAL 0KM - TASA
  * ===================================================================== */
 function renderTabConvencional() {
   const el = document.getElementById('tab_convencional');
@@ -1008,7 +1609,6 @@ function renderTabConvencional() {
   const { rows, subCols, meses, bocas } = state.ventas;
   const fMes = state.filters.mes_0km;
   const fBoca = state.filters.boca_0km;
-
   bindMS('mes_0km', meses, renderTabConvencional);
 
   const filt = rows.filter(r =>
@@ -1020,7 +1620,6 @@ function renderTabConvencional() {
   const ssiActual = mean(filt.map(r => r.ssi));
   const npsActual = calcularNPS(filt.map(r => r.npsRaw));
 
-  // Agrupación por período YYYY-MM para no mezclar años distintos
   const mapMes = new Map();
   [...filt]
     .sort((a, b) => {
@@ -1035,49 +1634,85 @@ function renderTabConvencional() {
 
   const tablaMensual = [];
   mapMes.forEach(({ label, rows: grp }) => {
-    const fila = {
-      Mes: label,
-      Q: grp.length,
-      SSI: mean(grp.map(r => r.ssi)),
-      NPS: calcularNPS(grp.map(r => r.npsRaw)),
-      subs: {}
-    };
+    const fila = { Mes: label, Q: grp.length, SSI: mean(grp.map(r => r.ssi)), NPS: calcularNPS(grp.map(r => r.npsRaw)), subs: {} };
     subCols.forEach(c => { fila.subs[c] = mean(grp.map(r => r.subVals[c])); });
     tablaMensual.push(fila);
   });
 
   const validNps = filt.filter(r => r.estadoNps !== 'Sin Dato');
+  const cntProm = validNps.filter(r => r.estadoNps === 'Promotor').length;
+  const cntNeu  = validNps.filter(r => r.estadoNps === 'Neutro').length;
+  const cntDet  = validNps.filter(r => r.estadoNps === 'Detractor').length;
+
   const ordenGrav = { Detractor: 1, Neutro: 2, Promotor: 3 };
   const sortedValid = [...validNps].sort((a, b) => (ordenGrav[a.estadoNps] || 9) - (ordenGrav[b.estadoNps] || 9) || a.periodo.localeCompare(b.periodo));
   const sucursalesUnicas = uniqueOrder(sortedValid.map(r => r.sucursal));
+  const sucMode = state.ui.suc0kmMode;
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Visualización (0km)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('mes_0km', 'Filtrar por Mes (Período):', meses, fMes)}
-        <div>
-          <label class="block text-xs font-semibold text-[#58595B] mb-1">Seleccionar Sucursal (Boca de Venta):</label>
-          <select class="w-full px-3 py-2 text-sm bg-white border border-[#C4C6C8] rounded-lg" onchange="state.filters.boca_0km=this.value; renderTabConvencional();">
-            <option value="Todas" ${fBoca==='Todas'?'selected':''}>Todas</option>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div class="lg:col-span-2">${renderMultiSelectHTML('mes_0km', 'Período (Mes)', meses, fMes)}</div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] mb-1">Sucursal (Boca de Venta)</label>
+          <select class="w-full px-3 py-2 text-[0.8rem] font-medium bg-white border border-[#CFD2D6] rounded-[0.55rem] hover:border-black" onchange="state.filters.boca_0km=this.value; renderTabConvencional();">
+            <option value="Todas" ${fBoca==='Todas'?'selected':''}>Todas las sucursales</option>
             ${bocas.map(b => `<option value="${esc(b)}" ${fBoca===b?'selected':''}>${esc(b)}</option>`).join('')}
           </select>
         </div>
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black mb-3">Estado Actual vs Objetivos (0km)</h3>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-      ${renderGaugeHTML('Indicador SSI 0km', `4,5 ptos | Objetivo: ${OBJ_SSI}`, ssiActual, OBJ_SSI, 100, 0, false)}
-      ${renderGaugeHTML('Indicador NPS 0km', `1,2 ptos | Objetivo: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+    <div class="section-head mt-2"><h3>Resumen Ejecutivo vs Objetivos (0km)</h3></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+      ${renderExecGaugeCard('Indicador SSI 0km', `Peso DEP: 4,5 ptos  ·  Meta: ${OBJ_SSI}`, ssiActual, OBJ_SSI, 100, 0, false)}
+      ${renderExecGaugeCard('Indicador NPS 0km', `Peso DEP: 1,2 ptos  ·  Meta: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+      ${renderMixCard('Volumen y Mezcla NPS', `Boca de venta: ${fBoca}`, validNps.length, cntProm, cntNeu, cntDet)}
     </div>
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h3 class="text-lg font-bold text-black mb-3">Desempeño Mensual - Boca de Venta: ${esc(fBoca)}</h3>
+    <div class="section-head"><h3>Evolución Mensual — ${esc(fBoca)}</h3></div>
     ${tablaMensual.length ? `
-      <div class="card p-4 mb-5">
-        <div class="h-[360px]"><canvas id="chart_0km_evo"></canvas></div>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SSI Puro mensual</div>
+              <div class="card-subtitle">Escala ajustada para evidenciar desvíos vs meta (${OBJ_SSI})</div>
+            </div>
+            <div class="flex items-center gap-3 text-[10.5px] font-semibold text-[#58595B]">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-black"></span>≥ Meta</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#EB0A1E]"></span>&lt; Meta</span>
+            </div>
+          </div>
+          <div class="card-body"><div class="h-[245px]"><canvas id="chart_0km_ssi"></canvas></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">NPS Dealer mensual</div>
+              <div class="card-subtitle">Tendencia neta de promotores menos detractores (Meta ${OBJ_NPS}%)</div>
+            </div>
+            <div class="flex items-center gap-3 text-[10.5px] font-semibold text-[#58595B]">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-black"></span>≥ Meta</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#EB0A1E]"></span>&lt; Meta</span>
+            </div>
+          </div>
+          <div class="card-body"><div class="h-[245px]"><canvas id="chart_0km_nps"></canvas></div></div>
+        </div>
       </div>
+
+      <div class="card mb-5">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Volumen mensual de encuestas</div>
+            <div class="card-subtitle">El mes con mayor cantidad de respuestas se destaca en negro</div>
+          </div>
+          <span class="status-pill pill-mid tabular">${tablaMensual.reduce((a, b) => a + b.Q, 0)} TOTAL</span>
+        </div>
+        <div class="card-body py-3"><div class="h-[155px]"><canvas id="chart_0km_vol"></canvas></div></div>
+      </div>
+
       <div class="card overflow-x-auto mb-6">
         <table class="data-table">
           <thead>
@@ -1089,7 +1724,7 @@ function renderTabConvencional() {
           <tbody>
             ${tablaMensual.map(r => `
               <tr>
-                <td class="font-medium whitespace-nowrap">${esc(r.Mes)}</td>
+                <td class="font-semibold whitespace-nowrap">${esc(r.Mes)}</td>
                 <td>${r.Q}</td>
                 <td class="${Number.isFinite(r.SSI) ? (r.SSI >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(r.SSI, 1)}</td>
                 <td class="${Number.isFinite(r.NPS) ? (r.NPS >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(r.NPS, 1, '%')}</td>
@@ -1107,25 +1742,56 @@ function renderTabConvencional() {
         </table>
       </div>
 
-      <hr class="border-[#D9DADB] my-6" />
-      <h3 class="text-lg font-bold text-black mb-3">💬 Distribución y Detalle de NPS (0km)</h3>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-        <div class="card p-4"><div class="h-[300px]"><canvas id="chart_0km_pie"></canvas></div></div>
-        <div class="card p-4"><div class="h-[300px]"><canvas id="chart_0km_suc"></canvas></div></div>
+      <div class="section-head"><h3>Distribución y Voz del Cliente NPS (0km)</h3></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+        <div class="card lg:col-span-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Composición general de NPS</div>
+              <div class="card-subtitle">Proporción por tipo de cliente</div>
+            </div>
+          </div>
+          <div class="card-body flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-[190px] h-[190px] flex-shrink-0"><canvas id="chart_0km_pie"></canvas></div>
+            ${renderLegendListHTML([
+              { label: 'Promotor', value: cntProm, color: COLORS.npsPromotor },
+              { label: 'Neutro', value: cntNeu, color: COLORS.npsNeutro },
+              { label: 'Detractor', value: cntDet, color: COLORS.npsDetractor }
+            ])}
+          </div>
+        </div>
+
+        <div class="card lg:col-span-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Comparativa NPS por sucursal</div>
+              <div class="card-subtitle">${sucMode === 'pct' ? 'Porcentaje normalizado al 100% para comparar sucursales de distinto volumen' : 'Cantidad absoluta de encuestas por clasificación'}</div>
+            </div>
+            <div class="seg-toggle">
+              <button type="button" class="seg-btn ${sucMode==='pct'?'active':''}" onclick="setSuc0kmMode('pct')">% (100%)</button>
+              <button type="button" class="seg-btn ${sucMode==='abs'?'active':''}" onclick="setSuc0kmMode('abs')">Cantidad</button>
+            </div>
+          </div>
+          <div class="card-body"><div class="h-[220px]"><canvas id="chart_0km_suc"></canvas></div></div>
+        </div>
       </div>
 
-      <h4 class="text-base font-bold text-black mb-3">📋 Registro Detallado de Clientes con Comentarios</h4>
+      <div class="section-head"><h4>Registro Detallado de Clientes con Comentarios</h4></div>
       ${sucursalesUnicas.map(suc => {
         const list = sortedValid.filter(r => r.sucursal === suc);
         return `
           <details class="acc">
-            <summary>📥 Ver clientes detallados - Sucursal ${esc(suc)} (${list.length})</summary>
-            <div class="p-4 divide-y divide-[#E6E7E8]">
+            <summary>Sucursal ${esc(suc)} <span class="text-xs font-medium text-[#58595B] ml-2">(${list.length} clientes)</span></summary>
+            <div class="p-4 divide-y divide-[#ECEEEF]">
               ${list.map(r => `
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-2 py-2.5 text-sm">
-                  <div class="font-bold text-black">👤 ${esc(r.cliente)}</div>
-                  <div class="text-[#58595B]">Vendedor: <span class="text-black font-medium">${esc(r.vendedor)}</span> | Nota: <span class="${badgeClassEstado(r.estadoNps)}">${esc(r.npsRaw)}</span></div>
-                  <div class="md:col-span-2 text-black"><span class="font-semibold text-[#58595B]">💬 Comentario:</span> ${esc(r.comentario)}</div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 py-2.5 text-[13px] items-start">
+                  <div class="md:col-span-3 font-bold text-black">${esc(r.cliente)}</div>
+                  <div class="md:col-span-3 flex flex-wrap items-center gap-2 text-[#58595B]">
+                    <span>${esc(r.vendedor)}</span>
+                    ${npsBadgeHTML(r.estadoNps)}
+                    <span class="font-bold text-black tabular">(${esc(r.npsRaw)})</span>
+                  </div>
+                  <div class="md:col-span-6 text-[#333333]">${esc(r.comentario)}</div>
                 </div>
               `).join('')}
             </div>
@@ -1137,154 +1803,93 @@ function renderTabConvencional() {
 
   if (!tablaMensual.length) return;
 
-  drawEvolutionChart('chart_0km_evo', 'Evolución de SSI, NPS y Volumen de Encuestas',
-    tablaMensual.map(r => r.Mes),
-    tablaMensual.map(r => r.Q),
-    tablaMensual.map(r => r.SSI),
-    tablaMensual.map(r => r.NPS),
-    'SSI Puro', 'NPS dealer', OBJ_SSI, OBJ_NPS
-  );
+  const labels = tablaMensual.map(r => r.Mes);
+  drawTrendAreaChart('chart_0km_ssi', labels, tablaMensual.map(r => r.SSI), OBJ_SSI, '', 'SSI Puro', true);
+  drawTrendAreaChart('chart_0km_nps', labels, tablaMensual.map(r => r.NPS), OBJ_NPS, '%', 'NPS dealer', false);
+  drawVolumeBarChart('chart_0km_vol', labels, tablaMensual.map(r => r.Q));
+  drawNpsDonut('chart_0km_pie', cntProm, cntNeu, cntDet, npsActual);
+  window.__lastValidNps0km = validNps;
+  drawSuc0kmChart();
+}
 
-  // Pie NPS Global (Verde: Promotor, Amarillo: Neutro, Rojo: Detractor)
-  const pieCounts = { Promotor: 0, Neutro: 0, Detractor: 0 };
-  validNps.forEach(r => { if (pieCounts[r.estadoNps] !== undefined) pieCounts[r.estadoNps]++; });
-  destroyChart('chart_0km_pie');
-  charts['chart_0km_pie'] = new Chart(document.getElementById('chart_0km_pie'), {
-    type: 'doughnut',
-    data: {
-      labels: ['Promotor', 'Neutro', 'Detractor'],
-      datasets: [{
-        data: [pieCounts.Promotor, pieCounts.Neutro, pieCounts.Detractor],
-        backgroundColor: [COLORS.npsPromotor, COLORS.npsNeutro, COLORS.npsDetractor],
-        borderColor: '#FFFFFF',
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '45%',
-      plugins: {
-        title: { display: true, text: 'Distribución General de NPS', font: { size: 15, weight: '700' }, color: COLORS.black },
-        legend: { position: 'bottom' },
-        datalabels: {
-          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-          color: ctx => ctx.chart.data.labels[ctx.dataIndex] === 'Neutro' ? '#000000' : '#FFFFFF',
-          font: { weight: '700', size: 12 },
-          formatter: (val, ctx) => {
-            const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
-            return sum ? `${((val / sum) * 100).toFixed(1)}%` : '';
-          }
-        }
-      }
-    }
-  });
+function setSuc0kmMode(mode) {
+  state.ui.suc0kmMode = mode;
+  renderTabConvencional();
+}
 
-  // Stacked Bar por sucursal (Verde: Promotor, Amarillo: Neutro, Rojo: Detractor)
-  const sucLabels = uniqueSorted(validNps.map(r => r.sucursal));
-  const dataProm = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Promotor').length);
-  const dataNeu  = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Neutro').length);
-  const dataDet  = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Detractor').length);
+function drawSuc0kmChart() {
+  const cv = document.getElementById('chart_0km_suc');
+  if (!cv) return;
   destroyChart('chart_0km_suc');
-  charts['chart_0km_suc'] = new Chart(document.getElementById('chart_0km_suc'), {
+  const validNps = window.__lastValidNps0km || [];
+  const mode = state.ui.suc0kmMode;
+  const sucLabels = uniqueSorted(validNps.map(r => r.sucursal));
+
+  const totals = sucLabels.map(s => validNps.filter(r => r.sucursal === s).length);
+  const rawProm = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Promotor').length);
+  const rawNeu  = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Neutro').length);
+  const rawDet  = sucLabels.map(s => validNps.filter(r => r.sucursal === s && r.estadoNps === 'Detractor').length);
+  const npsBySuc = sucLabels.map((_, i) => totals[i] ? ((rawProm[i] - rawDet[i]) / totals[i]) * 100 : NaN);
+
+  const toVal = arr => mode === 'pct' ? arr.map((v, i) => totals[i] ? (v / totals[i]) * 100 : 0) : arr;
+
+  charts['chart_0km_suc'] = new Chart(cv, {
     type: 'bar',
     data: {
       labels: sucLabels,
       datasets: [
-        { label: 'Promotor',  data: dataProm, backgroundColor: COLORS.npsPromotor },
-        { label: 'Neutro',    data: dataNeu,  backgroundColor: COLORS.npsNeutro },
-        { label: 'Detractor', data: dataDet,  backgroundColor: COLORS.npsDetractor }
+        { label: 'Promotor',  data: toVal(rawProm), raw: rawProm, backgroundColor: COLORS.npsPromotor, borderRadius: 3, maxBarThickness: 36 },
+        { label: 'Neutro',    data: toVal(rawNeu),  raw: rawNeu,  backgroundColor: COLORS.npsNeutro,   borderRadius: 3, maxBarThickness: 36 },
+        { label: 'Detractor', data: toVal(rawDet),  raw: rawDet,  backgroundColor: COLORS.npsDetractor,borderRadius: 3, maxBarThickness: 36 }
       ]
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
       plugins: {
-        title: { display: true, text: 'Distribución de NPS por Sucursal', font: { size: 15, weight: '700' }, color: COLORS.black },
-        legend: { position: 'bottom' }
-      },
-      scales: {
-        x: { stacked: true, title: { display: true, text: 'Sucursal' }, grid: { display: false } },
-        y: { stacked: true, title: { display: true, text: 'Cantidad' }, beginAtZero: true }
-      }
-    }
-  });
-}
-
-function drawEvolutionChart(canvasId, title, labels, qArr, ssiArr, npsArr, ssiLabel, npsLabel, objSsi, objNps) {
-  destroyChart(canvasId);
-  const yMax = 120;
-  const yMin = -100;
-  const y2Max = Math.max(10, Math.max(...qArr, 0) * 2.4);
-  const y2Min = -(Math.abs(yMin) / yMax) * y2Max;
-
-  charts[canvasId] = new Chart(document.getElementById(canvasId), {
-    data: {
-      labels,
-      datasets: [
-        {
-          type: 'bar', label: 'Cant. Encuestas', data: qArr, yAxisID: 'y2',
-          backgroundColor: COLORS.greyBar, borderColor: COLORS.grey, borderWidth: 0.5, order: 3,
-          datalabels: { display: true, color: COLORS.black, font: { weight: '700', size: 11 }, anchor: 'end', align: 'top', offset: 2 }
-        },
-        {
-          type: 'line', label: ssiLabel, data: ssiArr, yAxisID: 'y',
-          borderColor: COLORS.black, backgroundColor: COLORS.black, borderWidth: 3, pointRadius: 4, tension: 0.15, spanGaps: true, order: 1,
-          datalabels: { display: true, color: COLORS.black, font: { weight: '700', size: 11 }, align: 'top', offset: 6, formatter: v => Number.isFinite(v) ? v.toFixed(1) : '' }
-        },
-        {
-          type: 'line', label: npsLabel, data: npsArr, yAxisID: 'y',
-          borderColor: COLORS.grey, backgroundColor: COLORS.grey, borderWidth: 3, pointRadius: 4, tension: 0.15, spanGaps: true, order: 2,
-          datalabels: { display: true, color: COLORS.grey, font: { weight: '700', size: 11 }, align: 'bottom', offset: 6, formatter: v => Number.isFinite(v) ? v.toFixed(1) + '%' : '' }
-        }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        title: { display: true, text: title, font: { size: 16, weight: '700' }, color: COLORS.black, padding: { bottom: 12 } },
-        legend: { position: 'top', align: 'end', labels: { padding: 14 } },
-        annotation: {
-          annotations: {
-            objSsi: {
-              type: 'line', yMin: objSsi, yMax: objSsi, yScaleID: 'y',
-              borderColor: COLORS.red, borderWidth: 2, borderDash: [4, 4],
-              label: {
-                display: true, content: `Obj. SSI (${objSsi})`, position: 'start',
-                yAdjust: -14, xAdjust: 4,
-                padding: { top: 2, bottom: 2, left: 6, right: 6 }, borderRadius: 4,
-                backgroundColor: 'rgba(235,10,30,0.92)', color: '#FFFFFF', font: { size: 10, weight: '700' }
-              }
+        legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14, font: { size: 11, weight: '600' } } },
+        tooltip: {
+          ...EXEC_TOOLTIP,
+          callbacks: {
+            title: items => {
+              const i = items[0].dataIndex;
+              const npsStr = Number.isFinite(npsBySuc[i]) ? `${npsBySuc[i].toFixed(1)}%` : 'N/D';
+              return `${sucLabels[i]}  ·  NPS ${npsStr} (n=${totals[i]})`;
             },
-            objNps: {
-              type: 'line', yMin: objNps, yMax: objNps, yScaleID: 'y',
-              borderColor: COLORS.red, borderWidth: 2, borderDash: [2, 3],
-              label: {
-                display: true, content: `Obj. NPS (${objNps}%)`, position: 'end',
-                yAdjust: 14, xAdjust: -4,
-                padding: { top: 2, bottom: 2, left: 6, right: 6 }, borderRadius: 4,
-                backgroundColor: 'rgba(235,10,30,0.92)', color: '#FFFFFF', font: { size: 10, weight: '700' }
-              }
+            label: ctx => {
+              const r = ctx.dataset.raw[ctx.dataIndex];
+              const p = totals[ctx.dataIndex] ? ((r / totals[ctx.dataIndex]) * 100).toFixed(1) : '0.0';
+              return `${ctx.dataset.label}: ${r} (${p}%)`;
             }
           }
+        },
+        datalabels: {
+          display: ctx => {
+            const val = ctx.dataset.data[ctx.dataIndex];
+            return mode === 'pct' ? val >= 9 : val >= Math.max(...totals, 1) * 0.08;
+          },
+          color: ctx => ctx.dataset.label === 'Neutro' ? '#000000' : '#FFFFFF',
+          font: { size: 10, weight: '700' },
+          formatter: v => mode === 'pct' ? `${v.toFixed(0)}%` : `${v}`
         }
       },
       scales: {
-        y: {
-          min: yMin, max: yMax, title: { display: true, text: 'Puntaje / Porcentaje' },
-          grid: { color: ctx => ctx.tick.value === 0 ? COLORS.greyMid : '#E6E7E8', lineWidth: ctx => ctx.tick.value === 0 ? 2 : 1 }
+        x: {
+          stacked: true,
+          max: mode === 'pct' ? 100 : undefined,
+          border: { display: false },
+          grid: { color: '#ECEEEF' },
+          ticks: { font: { size: 10.5 }, color: COLORS.grey, callback: v => mode === 'pct' ? `${v}%` : v }
         },
-        y2: {
-          position: 'right', min: y2Min, max: y2Max,
-          title: { display: true, text: 'Cantidad de Encuestas' },
-          grid: { drawOnChartArea: false },
-          ticks: { callback: v => v >= 0 ? Math.round(v) : '' }
-        },
-        x: { grid: { display: false } }
+        y: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: COLORS.black } }
       }
     }
   });
 }
 
 /* =====================================================================
- * 9. PESTAÑA 2: RANKING DE VENDEDORES 0KM + EFECTIVIDAD
+ * 10. PESTAÑA 2: RANKING DE VENDEDORES 0KM + EFECTIVIDAD
  * ===================================================================== */
 function renderTabRanking() {
   const el = document.getElementById('tab_ranking');
@@ -1309,6 +1914,7 @@ function renderTabRanking() {
     byVend.get(r.vendedor).push(r);
   });
 
+  const OBJ_SSI = 95.6;
   const resumen = [];
   byVend.forEach((grp, vend) => {
     const ssiP = mean(grp.map(r => r.ssi));
@@ -1317,7 +1923,7 @@ function renderTabRanking() {
     }
   });
   resumen.sort((a, b) => b.enc - a.enc || b.ssi - a.ssi);
-  const rankHeight = Math.max(360, resumen.length * 38);
+  const rankHeight = Math.max(320, resumen.length * 34);
 
   // Efectividad
   let efHTML = '';
@@ -1336,34 +1942,67 @@ function renderTabRanking() {
 
     const total = efFilt.length;
     const totalOk = efFilt.filter(r => r.estado === 'OK').length;
+    const totalSe = total - totalOk;
     const pctGlobal = total > 0 ? (totalOk / total) * 100 : 0;
-    efData = { efFilt, total, totalOk, pctGlobal };
+
+    const byAsesor = new Map();
+    efFilt.forEach(r => {
+      if (!byAsesor.has(r.asesor)) byAsesor.set(r.asesor, { OK: 0, SE: 0 });
+      byAsesor.get(r.asesor)[r.estado]++;
+    });
+    const list = [...byAsesor.entries()].map(([asesor, c]) => {
+      const tot = c.OK + c.SE;
+      return { asesor, ok: c.OK, se: c.SE, tot, pctOk: tot ? (c.OK / tot) * 100 : 0, pctSe: tot ? (c.SE / tot) * 100 : 0 };
+    }).sort((a, b) => b.pctOk - a.pctOk || b.tot - a.tot);
+
+    efData = { list, total, totalOk, totalSe, pctGlobal };
+    const efHeight = Math.max(320, list.length * 26);
 
     efHTML = `
-      <div class="sticky-filters mt-5">
-        <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Efectividad</h4>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          ${renderMultiSelectHTML('mes_ef', 'Filtrar por Mes:', ef.meses, state.filters.mes_ef)}
-          ${renderMultiSelectHTML('suc_ef', 'Filtrar por Sucursal:', ef.sucursales, state.filters.suc_ef)}
-          ${renderMultiSelectHTML('ase_ef', 'Filtrar por Asesor:', ef.asesores, state.filters.ase_ef)}
+      <div class="sticky-filters !static mt-3 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${renderMultiSelectHTML('mes_ef', 'Mes (Efectividad)', ef.meses, state.filters.mes_ef)}
+          ${renderMultiSelectHTML('suc_ef', 'Sucursal (Efectividad)', ef.sucursales, state.filters.suc_ef)}
+          ${renderMultiSelectHTML('ase_ef', 'Asesor (Efectividad)', ef.asesores, state.filters.ase_ef)}
         </div>
       </div>
       ${total > 0 ? `
-        <div class="card p-5 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-          <div>
-            <div class="text-xs font-bold text-[#58595B]">TOTAL ENTREGAS (BASE)</div>
-            <div class="text-3xl font-extrabold text-black mt-1">${total}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div class="card p-4 flex items-center justify-between" style="border-left:4px solid #58595B">
+            <div><div class="text-[11px] font-bold uppercase tracking-wide text-[#58595B]">Total Entregas (Base)</div><div class="text-3xl font-extrabold text-black tabular mt-1">${total}</div></div>
+            <span class="text-xs font-semibold text-[#8E9093]">100%</span>
           </div>
-          <div>
-            <div class="text-xs font-bold text-[#58595B]">ENCUESTAS LOGRADAS (OK)</div>
-            <div class="text-3xl font-extrabold text-black mt-1">${totalOk}</div>
+          <div class="card p-4 flex items-center justify-between" style="border-left:4px solid #000000">
+            <div><div class="text-[11px] font-bold uppercase tracking-wide text-[#58595B]">Encuestas Logradas (OK)</div><div class="text-3xl font-extrabold text-black tabular mt-1">${totalOk}</div></div>
+            <span class="status-pill pill-mid tabular">${totalSe} SE</span>
           </div>
-          <div class="sm:border-l-4 sm:border-[#EB0A1E]">
-            <div class="text-xs font-bold text-[#58595B]">% EFECTIVIDAD RESULTANTE</div>
-            <div class="text-3xl font-extrabold text-[#EB0A1E] mt-1">${pctGlobal.toFixed(1)}%</div>
+          <div class="card p-4" style="border-left:4px solid #EB0A1E">
+            <div class="flex items-baseline justify-between">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-[#58595B]">% Efectividad Global</div>
+              <div class="text-3xl font-extrabold text-[#EB0A1E] tabular">${pctGlobal.toFixed(1)}%</div>
+            </div>
+            <div class="mt-2.5 h-2 w-full bg-[#ECEEEF] rounded-full overflow-hidden flex">
+              <div style="width:${pctGlobal}%;background:#000000"></div>
+              <div style="width:${100-pctGlobal}%;background:#EB0A1E;opacity:0.75"></div>
+            </div>
           </div>
         </div>
-        <div class="card p-4"><div class="h-[360px]"><canvas id="chart_efectividad"></canvas></div></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Efectividad por asesor (% OK vs SE)</div>
+              <div class="card-subtitle">Barras horizontales ordenadas por tasa de respuesta; línea punteada = promedio general (${pctGlobal.toFixed(1)}%)</div>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-[#58595B]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-black"></span>OK</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#EB0A1E]"></span>SE</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="scroll-box"><div style="height:${efHeight}px"><canvas id="chart_efectividad"></canvas></div></div>
+          </div>
+        </div>
       ` : `<div class="card p-6 text-sm text-[#58595B]">No hay datos de efectividad para los filtros seleccionados.</div>`}
     `;
   } else {
@@ -1372,28 +2011,50 @@ function renderTabRanking() {
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Ranking (0km)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('mes_rk', 'Filtrar por Mes (Período):', meses, fMes)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+        ${renderMultiSelectHTML('mes_rk', 'Período (Mes)', meses, fMes)}
         <div>
-          <label class="block text-xs font-semibold text-[#58595B] mb-1">Seleccionar Sucursal (Boca de Venta):</label>
-          <select class="w-full px-3 py-2 text-sm bg-white border border-[#C4C6C8] rounded-lg" onchange="state.filters.boca_rk=this.value; renderTabRanking();">
-            <option value="Todas" ${fBoca==='Todas'?'selected':''}>Todas</option>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] mb-1">Sucursal (Boca de Venta)</label>
+          <select class="w-full px-3 py-2 text-[0.8rem] font-medium bg-white border border-[#CFD2D6] rounded-[0.55rem]" onchange="state.filters.boca_rk=this.value; renderTabRanking();">
+            <option value="Todas" ${fBoca==='Todas'?'selected':''}>Todas las sucursales</option>
             ${bocas.map(b => `<option value="${esc(b)}" ${fBoca===b?'selected':''}>${esc(b)}</option>`).join('')}
           </select>
         </div>
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black mb-3">Ranking de Vendedores y Volumen de Encuestas</h3>
+    <div class="section-head mt-2"><h3>Desempeño por Vendedor (0km)</h3></div>
     ${resumen.length ? `
-      <div class="card p-4 mb-6">
-        <div style="height:${rankHeight}px"><canvas id="chart_ranking"></canvas></div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-6">
+        <div class="card xl:col-span-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Volumen de encuestas por vendedor</div>
+              <div class="card-subtitle">Color según cumplimiento SSI vs meta (${OBJ_SSI})</div>
+            </div>
+            <div class="flex items-center gap-3 text-[10.5px] font-semibold text-[#58595B]">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-black"></span>SSI ≥ ${OBJ_SSI}</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#EB0A1E]"></span>SSI &lt; ${OBJ_SSI}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="scroll-box"><div style="height:${rankHeight}px"><canvas id="chart_ranking"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="card xl:col-span-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Matriz de cuadrantes: Volumen vs SSI</div>
+              <div class="card-subtitle">Identifica vendedores con alto volumen y oportunidad de mejora</div>
+            </div>
+          </div>
+          <div class="card-body"><div class="h-[340px]"><canvas id="chart_ranking_quadrant"></canvas></div></div>
+        </div>
       </div>
     ` : `<div class="card p-6 text-sm text-[#58595B] mb-6">Sin datos para los filtros seleccionados.</div>`}
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h3 class="text-lg font-bold text-black mb-2">📊 Efectividad de Encuestas por Asesor (% OK vs SE)</h3>
+    <div class="section-head"><h3>Efectividad de Encuestas por Asesor (% OK vs SE)</h3></div>
     ${efHTML}
   `;
 
@@ -1405,69 +2066,137 @@ function renderTabRanking() {
       data: {
         labels: resumen.map(r => r.vend),
         datasets: [{
-          label: 'Cant. Encuestas',
+          label: 'Encuestas',
           data: resumen.map(r => r.enc),
-          backgroundColor: COLORS.black,
-          borderRadius: 3
+          backgroundColor: resumen.map(r => r.ssi >= OBJ_SSI ? COLORS.black : COLORS.red),
+          borderRadius: 5,
+          maxBarThickness: 22
         }]
       },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 145 } },
         plugins: {
           legend: { display: false },
+          tooltip: {
+            ...EXEC_TOOLTIP,
+            callbacks: {
+              label: ctx => {
+                const r = resumen[ctx.dataIndex];
+                const npsStr = Number.isFinite(r.nps) ? `${r.nps.toFixed(1)}%` : 'N/D';
+                return [`Encuestas: ${r.enc}`, `SSI Prom.: ${r.ssi.toFixed(1)}`, `NPS: ${npsStr}`];
+              }
+            }
+          },
           datalabels: {
             display: true, anchor: 'end', align: 'end', offset: 6,
-            color: COLORS.black, font: { size: 11, weight: '600' },
+            color: COLORS.black, font: { size: 10, weight: '600' },
             formatter: (_, ctx) => {
               const r = resumen[ctx.dataIndex];
-              const npsStr = Number.isFinite(r.nps) ? `${r.nps.toFixed(1)}%` : 'N/D';
-              return `${r.enc} enc.  |  SSI: ${r.ssi.toFixed(1)}  |  NPS: ${npsStr}`;
+              return `${r.enc}  ·  SSI ${r.ssi.toFixed(1)}  ·  ${Number.isFinite(r.nps) ? 'NPS ' + r.nps.toFixed(0) + '%' : 'N/D'}`;
             }
           }
         },
         scales: {
-          x: { beginAtZero: true, max: maxEnc > 0 ? maxEnc * 1.55 + 3 : 10, title: { display: true, text: 'Volumen de Encuestas' }, grid: { color: '#E6E7E8' } },
-          y: { title: { display: true, text: 'Vendedor' }, grid: { display: false } }
+          x: { beginAtZero: true, max: Math.ceil(maxEnc * 1.15) + 1, border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { precision: 0, font: { size: 10 }, color: COLORS.grey } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10.5, weight: '600' }, color: COLORS.black } }
+        }
+      }
+    });
+
+    // Scatter Quadrant: Volumen vs SSI
+    const avgEnc = mean(resumen.map(r => r.enc));
+    const minSsi = Math.min(...resumen.map(r => r.ssi), OBJ_SSI);
+    const maxSsi = Math.max(...resumen.map(r => r.ssi), OBJ_SSI);
+    destroyChart('chart_ranking_quadrant');
+    charts['chart_ranking_quadrant'] = new Chart(document.getElementById('chart_ranking_quadrant'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'Vendedores',
+          data: resumen.map(r => ({ x: r.enc, y: r.ssi, vend: r.vend, nps: r.nps })),
+          pointRadius: 6.5,
+          pointHoverRadius: 9,
+          pointBorderColor: '#FFFFFF',
+          pointBorderWidth: 1.8,
+          pointBackgroundColor: ctx => ctx.raw.y >= OBJ_SSI ? COLORS.black : COLORS.red
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...EXEC_TOOLTIP,
+            callbacks: {
+              title: items => items[0].raw.vend,
+              label: ctx => {
+                const p = ctx.raw;
+                return [`Encuestas: ${p.x}`, `SSI: ${p.y.toFixed(1)}`, `NPS: ${Number.isFinite(p.nps) ? p.nps.toFixed(1) + '%' : 'N/D'}`];
+              }
+            }
+          },
+          annotation: {
+            annotations: {
+              metaSsi: {
+                type: 'line', yMin: OBJ_SSI, yMax: OBJ_SSI, borderColor: COLORS.red, borderWidth: 1.6, borderDash: [5, 5],
+                label: { display: true, content: `Meta SSI ${OBJ_SSI}`, position: 'start', backgroundColor: COLORS.red, color: '#FFFFFF', font: { size: 9, weight: '700' }, borderRadius: 4, padding: 3 }
+              },
+              avgVol: {
+                type: 'line', xMin: avgEnc, xMax: avgEnc, borderColor: COLORS.greyMid, borderWidth: 1.2, borderDash: [3, 4],
+                label: { display: true, content: `Prom. ${avgEnc.toFixed(1)}`, position: 'end', backgroundColor: COLORS.grey, color: '#FFFFFF', font: { size: 9, weight: '600' }, borderRadius: 4, padding: 3 }
+              }
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, max: Math.ceil(maxEnc * 1.15) + 1, title: { display: true, text: 'Volumen de Encuestas', font: { size: 11, weight: '600' }, color: COLORS.grey }, grid: { color: '#ECEEEF' }, border: { display: false } },
+          y: { min: Math.max(0, Math.floor(minSsi - 3)), max: Math.min(102, Math.ceil(maxSsi + 2)), title: { display: true, text: 'SSI Promedio', font: { size: 11, weight: '600' }, color: COLORS.grey }, grid: { color: '#ECEEEF' }, border: { display: false }, ticks: { callback: v => v <= 100 ? v : '' } }
         }
       }
     });
   }
 
   if (efData && efData.total > 0) {
-    const byAsesor = new Map();
-    efData.efFilt.forEach(r => {
-      if (!byAsesor.has(r.asesor)) byAsesor.set(r.asesor, { OK: 0, SE: 0 });
-      byAsesor.get(r.asesor)[r.estado]++;
-    });
-    const list = [...byAsesor.entries()].map(([asesor, c]) => {
-      const tot = c.OK + c.SE;
-      return { asesor, ok: c.OK, se: c.SE, pctOk: tot ? (c.OK / tot) * 100 : 0, pctSe: tot ? (c.SE / tot) * 100 : 0 };
-    }).sort((a, b) => b.pctOk - a.pctOk);
-
+    const list = efData.list;
     destroyChart('chart_efectividad');
     charts['chart_efectividad'] = new Chart(document.getElementById('chart_efectividad'), {
       type: 'bar',
       data: {
         labels: list.map(x => x.asesor),
         datasets: [
-          { label: 'OK', data: list.map(x => x.pctOk), backgroundColor: COLORS.black, counts: list.map(x => x.ok) },
-          { label: 'SE', data: list.map(x => x.pctSe), backgroundColor: COLORS.red, counts: list.map(x => x.se) }
+          { label: 'OK', data: list.map(x => x.pctOk), counts: list.map(x => x.ok), tots: list.map(x => x.tot), backgroundColor: COLORS.black, borderRadius: 2, maxBarThickness: 18 },
+          { label: 'SE', data: list.map(x => x.pctSe), counts: list.map(x => x.se), tots: list.map(x => x.tot), backgroundColor: 'rgba(235, 10, 30, 0.85)', borderRadius: 2, maxBarThickness: 18 }
         ]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
         plugins: {
-          title: { display: true, text: 'Porcentaje de Encuestas "OK" y "SE" por Asesor', font: { size: 15, weight: '700' }, color: COLORS.black },
-          legend: { position: 'top' },
+          legend: { display: false },
+          tooltip: {
+            ...EXEC_TOOLTIP,
+            callbacks: {
+              title: items => `${items[0].label}  (${items[0].dataset.tots[items[0].dataIndex]} entregas)`,
+              label: ctx => `${ctx.dataset.label}: ${ctx.dataset.counts[ctx.dataIndex]} (${ctx.parsed.x.toFixed(1)}%)`
+            }
+          },
           datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] >= 8,
-            color: '#FFFFFF', font: { weight: '700', size: 11 }, textAlign: 'center',
-            formatter: (v, ctx) => `${v.toFixed(1)}%\n(${ctx.dataset.counts[ctx.dataIndex]})`
+            display: ctx => ctx.dataset.data[ctx.dataIndex] >= 12,
+            color: '#FFFFFF', font: { weight: '700', size: 9.5 },
+            formatter: (v, ctx) => `${v.toFixed(0)}% (${ctx.dataset.counts[ctx.dataIndex]})`
+          },
+          annotation: {
+            annotations: {
+              avgLine: {
+                type: 'line', xMin: efData.pctGlobal, xMax: efData.pctGlobal,
+                borderColor: COLORS.grey, borderWidth: 1.8, borderDash: [4, 4]
+              }
+            }
           }
         },
         scales: {
-          x: { stacked: true, title: { display: true, text: 'Asesor' }, grid: { display: false } },
-          y: { stacked: true, min: 0, max: 100, title: { display: true, text: 'Porcentaje (%)' }, grid: { color: '#E6E7E8' } }
+          x: { stacked: true, min: 0, max: 100, border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { font: { size: 10.5 }, color: COLORS.grey, callback: v => `${v}%` } },
+          y: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { font: { size: 10.5, weight: '600' }, color: COLORS.black } }
         }
       }
     });
@@ -1475,7 +2204,7 @@ function renderTabRanking() {
 }
 
 /* =====================================================================
- * 10. PESTAÑA 3: COMISIONES (0KM & TPA)
+ * 11. PESTAÑA 3: COMISIONES (0KM & TPA)
  * ===================================================================== */
 function renderTabComisiones() {
   const el = document.getElementById('tab_comisiones');
@@ -1487,6 +2216,9 @@ function renderTabComisiones() {
     bindMS('mes_com_tpa', t.meses, renderTabComisiones);
     bindMS('boca_com_tpa', t.bocas, renderTabComisiones);
   }
+
+  const META_ATEN_0KM = 95.5;
+  const META_NPS_TPA = 85.0;
 
   let com0kmRows = [];
   if (v && v.tieneAtencion) {
@@ -1502,7 +2234,7 @@ function renderTabComisiones() {
       const cant = grp.length;
       let com = 0;
       if (!Number.isFinite(atenProm) || cant === 0) com = 0.00;
-      else if (atenProm * 10 < 95.5) com = -0.05;
+      else if (atenProm * 10 < META_ATEN_0KM) com = -0.05;
       else com = 0.1;
       com0kmRows.push({ vend, cant, atenX10: Number.isFinite(atenProm) ? atenProm * 10 : NaN, ssiProm, com });
     });
@@ -1520,86 +2252,125 @@ function renderTabComisiones() {
     filt.forEach(r => { if (!byV.has(r.vendedor)) byV.set(r.vendedor, []); byV.get(r.vendedor).push(r); });
     byV.forEach((grp, vend) => {
       const npsV = calcularNPSTexto(grp.map(r => r.estadoNps));
-      const com = Number.isFinite(npsV) ? (npsV >= 85.0 ? 0.1 : -0.05) : 0.00;
+      const com = Number.isFinite(npsV) ? (npsV >= META_NPS_TPA ? 0.1 : -0.05) : 0.00;
       comTpaRows.push({ vend, cant: grp.length, npsV, com });
     });
     comTpaRows.sort((a, b) => (Number.isFinite(b.npsV) ? b.npsV : -999) - (Number.isFinite(a.npsV) ? a.npsV : -999));
   }
 
-  const comColor = val => val < 0 ? 'text-bad' : (val > 0 ? 'text-ok' : 'text-mid');
+  const comBadge = val => val < 0
+    ? `<span class="status-pill pill-bad tabular">${val.toFixed(2)}</span>`
+    : (val > 0 ? `<span class="status-pill pill-ok tabular">+${val.toFixed(2)}</span>` : `<span class="status-pill pill-mid tabular">${val.toFixed(2)}</span>`);
+
+  const ok0km = com0kmRows.filter(r => r.com > 0).length;
+  const bad0km = com0kmRows.filter(r => r.com < 0).length;
+  const okTpa = comTpaRows.filter(r => r.com > 0).length;
+  const badTpa = comTpaRows.filter(r => r.com < 0).length;
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Liquidación (Comisiones)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${v ? renderMultiSelectHTML('mes_com_0km', 'Meses (0km):', v.meses, state.filters.mes_com_0km) : '<div></div>'}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        ${v ? renderMultiSelectHTML('mes_com_0km', 'Meses (0km)', v.meses, state.filters.mes_com_0km) : '<div></div>'}
         ${v ? `
           <div>
-            <label class="block text-xs font-semibold text-[#58595B] mb-1">Sucursal (0km):</label>
-            <select class="w-full px-3 py-2 text-sm bg-white border border-[#C4C6C8] rounded-lg" onchange="state.filters.boca_com_0km=this.value; renderTabComisiones();">
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] mb-1">Sucursal (0km)</label>
+            <select class="w-full px-3 py-2 text-[0.8rem] font-medium bg-white border border-[#CFD2D6] rounded-[0.55rem]" onchange="state.filters.boca_com_0km=this.value; renderTabComisiones();">
               <option value="Todas" ${state.filters.boca_com_0km==='Todas'?'selected':''}>Todas</option>
               ${v.bocas.map(b => `<option value="${esc(b)}" ${state.filters.boca_com_0km===b?'selected':''}>${esc(b)}</option>`).join('')}
             </select>
           </div>
         ` : '<div></div>'}
-        ${t ? renderMultiSelectHTML('mes_com_tpa', 'Meses (TPA):', t.meses, state.filters.mes_com_tpa) : '<div></div>'}
-        ${t ? renderMultiSelectHTML('boca_com_tpa', 'Sucursal (TPA):', t.bocas, state.filters.boca_com_tpa) : '<div></div>'}
+        ${t ? renderMultiSelectHTML('mes_com_tpa', 'Meses (TPA)', t.meses, state.filters.mes_com_tpa) : '<div></div>'}
+        ${t ? renderMultiSelectHTML('boca_com_tpa', 'Sucursal (TPA)', t.bocas, state.filters.boca_com_tpa) : '<div></div>'}
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black mb-3">💰 Tabla de Cálculo de Comisiones SSI (0km)</h3>
+    <div class="section-head mt-2"><h3>Comisiones SSI — Venta Convencional 0km (Meta ${META_ATEN_0KM})</h3></div>
     ${!v || !v.tieneAtencion ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm mb-6">No se detectó la columna '02 Atencion Vendedor' en los datos.</div>` :
       com0kmRows.length ? `
-        <div class="card overflow-x-auto mb-6">
-          <table class="data-table">
-            <thead><tr><th>Vendedor</th><th>Cantidad de Encuestas</th><th>Atención del Vendedor (x10)</th><th>SSI Promedio</th><th>Comisión SSI</th></tr></thead>
-            <tbody>
-              ${com0kmRows.map(r => `
-                <tr>
-                  <td class="font-medium">${esc(r.vend)}</td>
-                  <td>${r.cant}</td>
-                  <td>${fmt(r.atenX10, 1)}</td>
-                  <td>${fmt(r.ssiProm, 1)}</td>
-                  <td class="${comColor(r.com)}">${r.com.toFixed(2)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="card p-4 border-l-4 border-[#58595B]"><div class="text-[11px] font-bold uppercase text-[#58595B]">Vendedores evaluados</div><div class="text-2xl font-extrabold tabular mt-0.5">${com0kmRows.length}</div></div>
+          <div class="card p-4 border-l-4 border-black"><div class="text-[11px] font-bold uppercase text-[#58595B]">Bonifican (+0.10)</div><div class="text-2xl font-extrabold tabular mt-0.5">${ok0km}</div></div>
+          <div class="card p-4 border-l-4 border-[#EB0A1E]"><div class="text-[11px] font-bold uppercase text-[#58595B]">Bajo meta (−0.05)</div><div class="text-2xl font-extrabold text-[#EB0A1E] tabular mt-0.5">${bad0km}</div></div>
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-6">
+          <div class="card xl:col-span-5">
+            <div class="card-header"><div><div class="card-title">Desvío vs Meta (${META_ATEN_0KM})</div><div class="card-subtitle">Atención del Vendedor (×10) menos objetivo</div></div></div>
+            <div class="card-body"><div class="scroll-box"><div style="height:${Math.max(260, com0kmRows.length * 30)}px"><canvas id="chart_com_0km"></canvas></div></div></div>
+          </div>
+          <div class="card xl:col-span-7 overflow-x-auto">
+            <table class="data-table">
+              <thead><tr><th>Vendedor</th><th>Enc.</th><th>Atención (×10)</th><th>SSI Prom.</th><th>Comisión</th></tr></thead>
+              <tbody>
+                ${com0kmRows.map(r => `
+                  <tr>
+                    <td class="font-semibold">${esc(r.vend)}</td>
+                    <td>${r.cant}</td>
+                    <td class="whitespace-nowrap">
+                      <span class="font-semibold mr-2">${fmt(r.atenX10, 1)}</span>
+                      <span class="mini-bar-track"><span class="mini-bar-fill" style="width:${Number.isFinite(r.atenX10)?Math.min(100,Math.max(0,r.atenX10)):0}%;background:${Number.isFinite(r.atenX10)&&r.atenX10>=META_ATEN_0KM?'#000000':'#EB0A1E'}"></span></span>
+                    </td>
+                    <td>${fmt(r.ssiProm, 1)}</td>
+                    <td>${comBadge(r.com)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
       ` : `<div class="card p-5 text-sm text-[#58595B] mb-6">Datos insuficientes para el cálculo de comisiones de 0km en el período y sucursal seleccionados.</div>`
     }
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h3 class="text-lg font-bold text-black mb-3">💰 Tabla de Cálculo de Comisiones NPS (Toyota Plan de Ahorro)</h3>
-    ${!t ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja de TPA. Verifica que el enlace sea correcto.</div>` :
+    <div class="section-head"><h3>Comisiones NPS — Toyota Plan de Ahorro (Meta ${META_NPS_TPA}%)</h3></div>
+    ${!t ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja de TPA.</div>` :
       comTpaRows.length ? `
-        <div class="card overflow-x-auto">
-          <table class="data-table">
-            <thead><tr><th>Vendedor</th><th>Cantidad de Encuestas</th><th>NPS Promedio</th><th>Comisión TPA</th></tr></thead>
-            <tbody>
-              ${comTpaRows.map(r => `
-                <tr>
-                  <td class="font-medium">${esc(r.vend)}</td>
-                  <td>${r.cant}</td>
-                  <td>${fmt(r.npsV, 1, '%')}</td>
-                  <td class="${comColor(r.com)}">${r.com.toFixed(2)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="card p-4 border-l-4 border-[#58595B]"><div class="text-[11px] font-bold uppercase text-[#58595B]">Vendedores evaluados</div><div class="text-2xl font-extrabold tabular mt-0.5">${comTpaRows.length}</div></div>
+          <div class="card p-4 border-l-4 border-black"><div class="text-[11px] font-bold uppercase text-[#58595B]">Bonifican (+0.10)</div><div class="text-2xl font-extrabold tabular mt-0.5">${okTpa}</div></div>
+          <div class="card p-4 border-l-4 border-[#EB0A1E]"><div class="text-[11px] font-bold uppercase text-[#58595B]">Bajo meta (−0.05)</div><div class="text-2xl font-extrabold text-[#EB0A1E] tabular mt-0.5">${badTpa}</div></div>
         </div>
-      ` : `<div class="card p-5 text-sm text-[#58595B]">No hay encuestas válidas de TPA en el período y sucursal seleccionados para calcular comisiones.</div>`
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <div class="card xl:col-span-5">
+            <div class="card-header"><div><div class="card-title">Desvío vs Meta (${META_NPS_TPA}%)</div><div class="card-subtitle">NPS por vendedor menos objetivo</div></div></div>
+            <div class="card-body"><div class="scroll-box"><div style="height:${Math.max(260, comTpaRows.length * 30)}px"><canvas id="chart_com_tpa"></canvas></div></div></div>
+          </div>
+          <div class="card xl:col-span-7 overflow-x-auto">
+            <table class="data-table">
+              <thead><tr><th>Vendedor</th><th>Enc.</th><th>NPS Promedio</th><th>Comisión</th></tr></thead>
+              <tbody>
+                ${comTpaRows.map(r => `
+                  <tr>
+                    <td class="font-semibold">${esc(r.vend)}</td>
+                    <td>${r.cant}</td>
+                    <td class="whitespace-nowrap">
+                      <span class="font-semibold mr-2">${fmt(r.npsV, 1, '%')}</span>
+                      <span class="mini-bar-track"><span class="mini-bar-fill" style="width:${Number.isFinite(r.npsV)?Math.min(100,Math.max(0,r.npsV)):0}%;background:${Number.isFinite(r.npsV)&&r.npsV>=META_NPS_TPA?'#000000':'#EB0A1E'}"></span></span>
+                    </td>
+                    <td>${comBadge(r.com)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : `<div class="card p-5 text-sm text-[#58595B]">No hay encuestas válidas de TPA en el período y sucursal seleccionados.</div>`
     }
   `;
+
+  const d0 = com0kmRows.filter(r => Number.isFinite(r.atenX10));
+  if (d0.length) drawDivergingChart('chart_com_0km', d0.map(r => r.vend), d0.map(r => r.atenX10 - META_ATEN_0KM), `${META_ATEN_0KM}`, '');
+
+  const dt = comTpaRows.filter(r => Number.isFinite(r.npsV));
+  if (dt.length) drawDivergingChart('chart_com_tpa', dt.map(r => r.vend), dt.map(r => r.npsV - META_NPS_TPA), `${META_NPS_TPA}%`, '%');
 }
 
 /* =====================================================================
- * 11. PESTAÑA 4: USADOS CERTIFICADOS – (TASA)
+ * 12. PESTAÑA 4: USADOS CERTIFICADOS – (TASA)
  * ===================================================================== */
 function renderTabUsados() {
   const el = document.getElementById('tab_usados');
   if (!state.usados) {
-    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>USADO26</strong>. Verifica que la URL o el nombre de la hoja sean correctos.</div>`;
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>USADO26</strong>.</div>`;
     return;
   }
   const { rows, top5Cols, meses, bocas } = state.usados;
@@ -1615,6 +2386,10 @@ function renderTabUsados() {
   const ssiActual = mean(filt.map(r => r.ssi));
   const validU = filt.filter(r => ['Promotor','Neutro','Detractor'].includes(r.estadoNps));
   const npsActual = validU.length ? calcularNPSTexto(validU.map(r => r.estadoNps)) : calcularNPS(filt.map(r => r.npsRaw));
+
+  const cntProm = validU.filter(r => r.estadoNps === 'Promotor').length;
+  const cntNeu  = validU.filter(r => r.estadoNps === 'Neutro').length;
+  const cntDet  = validU.filter(r => r.estadoNps === 'Detractor').length;
 
   const mapMes = new Map();
   filt.forEach(r => {
@@ -1636,26 +2411,44 @@ function renderTabUsados() {
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Período y Sucursal (UCT)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('mes_uct', 'Seleccionar Meses (USADO26):', meses, state.filters.mes_uct)}
-        ${renderMultiSelectHTML('boca_uct', 'Seleccionar Sucursal (USADO26):', bocas, state.filters.boca_uct)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${renderMultiSelectHTML('mes_uct', 'Meses (USADO26)', meses, state.filters.mes_uct)}
+        ${renderMultiSelectHTML('boca_uct', 'Sucursal (USADO26)', bocas, state.filters.boca_uct)}
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black">🚗 Gestión de Calidad: Toyota Usados Certificados (UCT)</h3>
-    <p class="text-sm text-[#58595B] mb-4">Métricas exclusivas y evolución de satisfacción para el canal de Usados.</p>
-
-    <h4 class="text-base font-bold text-black mb-3">⏱️ Estado Actual vs Objetivos UCT</h4>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-      ${renderGaugeHTML('SSI UCT', `0,8 ptos | Objetivo: ${OBJ_SSI}`, ssiActual, OBJ_SSI, 100, 0, false)}
-      ${renderGaugeHTML('NPS UCT', `0,8 ptos | Objetivo: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+    <div class="section-head mt-2"><h3>Resumen Ejecutivo — Toyota Usados Certificados (UCT)</h3></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+      ${renderExecGaugeCard('SSI UCT', `Peso DEP: 0,8 ptos  ·  Meta: ${OBJ_SSI}`, ssiActual, OBJ_SSI, 100, 0, false)}
+      ${renderExecGaugeCard('NPS UCT', `Peso DEP: 0,8 ptos  ·  Meta: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+      ${renderMixCard('Volumen y Mezcla NPS', 'Canal Usados Certificados', validU.length, cntProm, cntNeu, cntDet)}
     </div>
 
-    <h4 class="text-base font-bold text-black mb-3">📊 Evolución de los 5 Principales Indicadores</h4>
+    <div class="section-head"><h3>Evolución y Principales Indicadores (UCT)</h3></div>
     ${!top5Cols.length ? `<div class="card p-5 border-l-4 border-[#EB0A1E] text-sm">No se encontraron las columnas F a J (índices 5 al 9) en la hoja de Usados.</div>` :
       resU.length ? `
-        <div class="card p-4 mb-5"><div class="h-[360px]"><canvas id="chart_uct_evo"></canvas></div></div>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">SSI UCT mensual</div><div class="card-subtitle">Desempeño ajustado vs meta (${OBJ_SSI})</div></div></div>
+            <div class="card-body"><div class="h-[245px]"><canvas id="chart_uct_ssi"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">NPS UCT mensual</div><div class="card-subtitle">Tendencia neta vs meta (${OBJ_NPS}%)</div></div></div>
+            <div class="card-body"><div class="h-[245px]"><canvas id="chart_uct_nps"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-5">
+          <div class="card xl:col-span-5">
+            <div class="card-header"><div><div class="card-title">Volumen mensual (UCT)</div><div class="card-subtitle">Encuestas recibidas por mes</div></div></div>
+            <div class="card-body py-3"><div class="h-[210px]"><canvas id="chart_uct_vol"></canvas></div></div>
+          </div>
+          <div class="card xl:col-span-7">
+            <div class="card-header"><div><div class="card-title">Promedio de los 5 principales indicadores</div><div class="card-subtitle">Ordenados de mayor a menor vs referencia SSI (${OBJ_SSI})</div></div></div>
+            <div class="card-body py-3"><div class="h-[210px]"><canvas id="chart_uct_top5"></canvas></div></div>
+          </div>
+        </div>
+
         <div class="card overflow-x-auto mb-6">
           <table class="data-table">
             <thead>
@@ -1664,7 +2457,7 @@ function renderTabUsados() {
             <tbody>
               ${resU.map(r => `
                 <tr>
-                  <td class="font-medium">${esc(r.Mes)}</td>
+                  <td class="font-semibold">${esc(r.Mes)}</td>
                   <td>${r.Q}</td>
                   <td class="${Number.isFinite(r.SSI) ? (r.SSI >= OBJ_SSI ? 'text-ok' : 'text-bad') : ''}">${fmt(r.SSI, 1)}</td>
                   <td class="${Number.isFinite(r.NPS) ? (r.NPS >= OBJ_NPS ? 'text-ok' : 'text-bad') : ''}">${fmt(r.NPS, 1, '%')}</td>
@@ -1682,22 +2475,35 @@ function renderTabUsados() {
           </table>
         </div>
 
-        <hr class="border-[#D9DADB] my-6" />
-        <h3 class="text-lg font-bold text-black mb-3">💬 Distribución y Detalle de NPS (UCT)</h3>
-        <div class="max-w-lg mx-auto card p-4 mb-6"><div class="h-[300px]"><canvas id="chart_uct_pie"></canvas></div></div>
+        <div class="section-head"><h3>Distribución y Voz del Cliente NPS (UCT)</h3></div>
+        <div class="card max-w-xl mx-auto mb-6">
+          <div class="card-header"><div><div class="card-title">Composición general de NPS (UCT)</div><div class="card-subtitle">Distribución porcentual y cantidad de encuestas</div></div></div>
+          <div class="card-body flex flex-col sm:flex-row items-center gap-6">
+            <div class="w-[195px] h-[195px] flex-shrink-0"><canvas id="chart_uct_pie"></canvas></div>
+            ${renderLegendListHTML([
+              { label: 'Promotor', value: cntProm, color: COLORS.npsPromotor },
+              { label: 'Neutro', value: cntNeu, color: COLORS.npsNeutro },
+              { label: 'Detractor', value: cntDet, color: COLORS.npsDetractor }
+            ])}
+          </div>
+        </div>
 
-        <h4 class="text-base font-bold text-black mb-3">📋 Registro Detallado de Clientes con Comentarios (UCT)</h4>
+        <div class="section-head"><h4>Registro Detallado de Clientes con Comentarios (UCT)</h4></div>
         ${sucursalesUnicas.map(suc => {
           const list = sortedValid.filter(r => r.sucursal === suc);
           return `
             <details class="acc">
-              <summary>📥 Ver clientes detallados - Sucursal ${esc(suc)} (${list.length})</summary>
-              <div class="p-4 divide-y divide-[#E6E7E8]">
+              <summary>Sucursal ${esc(suc)} <span class="text-xs font-medium text-[#58595B] ml-2">(${list.length} clientes)</span></summary>
+              <div class="p-4 divide-y divide-[#ECEEEF]">
                 ${list.map(r => `
-                  <div class="grid grid-cols-1 md:grid-cols-4 gap-2 py-2.5 text-sm">
-                    <div class="font-bold text-black">👤 ${esc(r.cliente)}</div>
-                    <div class="text-[#58595B]">Vendedor: <span class="text-black font-medium">${esc(r.vendedor)}</span> | Nota: <span class="${badgeClassEstado(r.estadoNps)}">${esc(r.npsRaw)}</span></div>
-                    <div class="md:col-span-2 text-black"><span class="font-semibold text-[#58595B]">💬 Comentario:</span> ${esc(r.comentario)}</div>
+                  <div class="grid grid-cols-1 md:grid-cols-12 gap-2 py-2.5 text-[13px] items-start">
+                    <div class="md:col-span-3 font-bold text-black">${esc(r.cliente)}</div>
+                    <div class="md:col-span-3 flex flex-wrap items-center gap-2 text-[#58595B]">
+                      <span>${esc(r.vendedor)}</span>
+                      ${npsBadgeHTML(r.estadoNps)}
+                      <span class="font-bold text-black tabular">(${esc(r.npsRaw)})</span>
+                    </div>
+                    <div class="md:col-span-6 text-[#333333]">${esc(r.comentario)}</div>
                   </div>
                 `).join('')}
               </div>
@@ -1709,52 +2515,60 @@ function renderTabUsados() {
   `;
 
   if (!top5Cols.length || !resU.length) return;
-  drawEvolutionChart('chart_uct_evo', 'Evolución de SSI, NPS y Volumen de Encuestas (UCT)',
-    resU.map(r => r.Mes), resU.map(r => r.Q), resU.map(r => r.SSI), resU.map(r => r.NPS),
-    'SSI UCT', 'NPS UCT', OBJ_SSI, OBJ_NPS
-  );
+  const labels = resU.map(r => r.Mes);
+  drawTrendAreaChart('chart_uct_ssi', labels, resU.map(r => r.SSI), OBJ_SSI, '', 'SSI UCT', true);
+  drawTrendAreaChart('chart_uct_nps', labels, resU.map(r => r.NPS), OBJ_NPS, '%', 'NPS UCT', false);
+  drawVolumeBarChart('chart_uct_vol', labels, resU.map(r => r.Q));
+  drawNpsDonut('chart_uct_pie', cntProm, cntNeu, cntDet, npsActual);
 
-  // Pie NPS UCT (Verde: Promotor, Amarillo: Neutro, Rojo: Detractor)
-  const pieCounts = { Promotor: 0, Neutro: 0, Detractor: 0 };
-  validNps.forEach(r => { if (pieCounts[r.estadoNps] !== undefined) pieCounts[r.estadoNps]++; });
-  destroyChart('chart_uct_pie');
-  charts['chart_uct_pie'] = new Chart(document.getElementById('chart_uct_pie'), {
-    type: 'doughnut',
-    data: {
-      labels: ['Promotor', 'Neutro', 'Detractor'],
-      datasets: [{
-        data: [pieCounts.Promotor, pieCounts.Neutro, pieCounts.Detractor],
-        backgroundColor: [COLORS.npsPromotor, COLORS.npsNeutro, COLORS.npsDetractor],
-        borderColor: '#FFFFFF',
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '45%',
-      plugins: {
-        title: { display: true, text: 'Distribución General de NPS (UCT)', font: { size: 15, weight: '700' }, color: COLORS.black },
-        legend: { position: 'bottom' },
-        datalabels: {
-          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-          color: ctx => ctx.chart.data.labels[ctx.dataIndex] === 'Neutro' ? '#000000' : '#FFFFFF',
-          font: { weight: '700', size: 12 },
-          formatter: (val, ctx) => {
-            const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
-            return sum ? `${((val / sum) * 100).toFixed(1)}%` : '';
+  // Ranking 5 principales indicadores vs Meta SSI
+  const topStats = top5Cols.map(c => ({ name: c, val: mean(filt.map(x => x.topVals[c])) }))
+    .filter(x => Number.isFinite(x.val))
+    .sort((a, b) => b.val - a.val);
+  destroyChart('chart_uct_top5');
+  if (topStats.length) {
+    const minT = Math.min(...topStats.map(x => x.val), OBJ_SSI);
+    charts['chart_uct_top5'] = new Chart(document.getElementById('chart_uct_top5'), {
+      type: 'bar',
+      data: {
+        labels: topStats.map(x => shortLabel(x.name, 26)),
+        datasets: [{
+          data: topStats.map(x => x.val),
+          fullNames: topStats.map(x => x.name),
+          backgroundColor: topStats.map(x => x.val >= OBJ_SSI ? COLORS.black : COLORS.red),
+          borderRadius: 5,
+          maxBarThickness: 20,
+          datalabels: { display: true, anchor: 'end', align: 'end', offset: 5, color: COLORS.black, font: { weight: '700', size: 10.5 }, formatter: v => v.toFixed(1) }
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 44 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...EXEC_TOOLTIP, callbacks: { title: items => items[0].dataset.fullNames[items[0].dataIndex], label: ctx => `Promedio: ${ctx.parsed.x.toFixed(1)}` } },
+          annotation: {
+            annotations: {
+              metaLine: { type: 'line', xMin: OBJ_SSI, xMax: OBJ_SSI, borderColor: COLORS.red, borderWidth: 1.6, borderDash: [4, 4] }
+            }
           }
+        },
+        scales: {
+          x: { min: Math.max(0, Math.floor(minT - 5)), max: 103, border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { font: { size: 10 }, color: COLORS.grey, callback: v => v <= 100 ? v : '' } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10.5, weight: '600' }, color: COLORS.black } }
         }
       }
-    }
-  });
+    });
+  }
 }
 
 /* =====================================================================
- * 12. PESTAÑA 5: PLAN DE AHORRO (INTERNO)
+ * 13. PESTAÑA 5: PLAN DE AHORRO (INTERNO)
  * ===================================================================== */
 function renderTabTpa() {
   const el = document.getElementById('tab_tpa');
   if (!state.tpa) {
-    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja de <strong>TPA</strong>. Verifica que el enlace sea correcto.</div>`;
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja de <strong>TPA</strong>.</div>`;
     return;
   }
   const { rows, meses, bocas } = state.tpa;
@@ -1767,6 +2581,9 @@ function renderTabTpa() {
   );
 
   const valid = filt.filter(r => ['Promotor','Neutro','Detractor'].includes(r.estadoNps));
+  const cntProm = valid.filter(r => r.estadoNps === 'Promotor').length;
+  const cntNeu  = valid.filter(r => r.estadoNps === 'Neutro').length;
+  const cntDet  = valid.filter(r => r.estadoNps === 'Detractor').length;
   const OBJ_NPS = 85.0;
   const npsActual = calcularNPSTexto(valid.map(r => r.estadoNps));
   const sucursales = uniqueOrder(valid.map(r => r.sucursal)).filter(s => s.trim() !== '');
@@ -1777,6 +2594,8 @@ function renderTabTpa() {
   const cantPend = dfSco.filter(r => r.scoringClean === 'pendiente').length;
   const cantCaido = dfSco.filter(r => ['caido','caído','caida'].includes(r.scoringClean)).length;
   const pctOk = dfSco.length ? (cantOk / dfSco.length) * 100 : 0;
+  const pctPend = dfSco.length ? (cantPend / dfSco.length) * 100 : 0;
+  const pctCaido = dfSco.length ? (cantCaido / dfSco.length) * 100 : 0;
   const alertas = dfSco.filter(r => ['pendiente','caido','caído','caida'].includes(r.scoringClean));
 
   const ordenGrav = { Detractor: 1, Neutro: 2, Promotor: 3 };
@@ -1784,27 +2603,19 @@ function renderTabTpa() {
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Período y Sucursal (TPA)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('mes_tpa', 'Seleccionar Meses (TPA):', meses, state.filters.mes_tpa)}
-        ${renderMultiSelectHTML('boca_tpa', 'Seleccionar Sucursal (TPA):', bocas, state.filters.boca_tpa)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${renderMultiSelectHTML('mes_tpa', 'Meses (TPA)', meses, state.filters.mes_tpa)}
+        ${renderMultiSelectHTML('boca_tpa', 'Sucursal (TPA)', bocas, state.filters.boca_tpa)}
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black">📘 Gestión de Calidad: Toyota Plan de Ahorro (TPA)</h3>
-    <p class="text-sm text-[#58595B] mb-4">Métricas y evolución de satisfacción exclusiva para TPA.</p>
-
-    <h4 class="text-base font-bold text-black mb-3">⏱️ Estado Actual vs Objetivo TPA (Global)</h4>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-      ${renderGaugeHTML('NPS Transaccional TPA', `0,8 ptos | Objetivo: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
-      <div class="card p-6 border-l-4 border-[#EB0A1E] flex flex-col items-center justify-center text-center">
-        <span class="text-sm font-bold text-[#58595B]">TOTAL DE ENCUESTAS VÁLIDAS (TPA)</span>
-        <span class="text-5xl font-extrabold text-black mt-2">${valid.length}</span>
-      </div>
+    <div class="section-head mt-2"><h3>Resumen Ejecutivo — Toyota Plan de Ahorro (Interno)</h3></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+      ${renderExecGaugeCard('NPS Transaccional TPA', `Peso DEP: 0,8 ptos  ·  Meta: ${OBJ_NPS}%`, npsActual, OBJ_NPS, 100, -100, true)}
+      ${renderMixCard('Total de Encuestas Válidas (TPA)', 'Distribución global de suscriptores', valid.length, cntProm, cntNeu, cntDet)}
     </div>
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h4 class="text-base font-bold text-black mb-3">📊 NPS y Detalle por Sucursal</h4>
+    <div class="section-head"><h3>NPS y Desglose por Sucursal</h3></div>
     ${!sucursales.length ? `<div class="card p-5 text-sm text-[#58595B]">No se encontraron sucursales para mostrar con las encuestas seleccionadas.</div>` : `
       <div class="grid grid-cols-1 ${sucursales.length >= 2 ? 'md:grid-cols-2' : ''} ${sucursales.length >= 3 ? 'xl:grid-cols-3' : ''} gap-4 mb-6">
         ${sucursales.map((suc, idx) => {
@@ -1813,21 +2624,24 @@ function renderTabTpa() {
           const sortedS = [...ds].sort((a, b) => (ordenGrav[a.estadoNps] || 9) - (ordenGrav[b.estadoNps] || 9) || a.mesNum - b.mesNum);
           return `
             <div class="flex flex-col gap-3">
-              ${renderGaugeHTML(`NPS - ${suc}`, `Objetivo: ${OBJ_NPS}%`, npsS, OBJ_NPS, 100, -100, true)}
-              <div class="card p-3"><div class="h-[220px]"><canvas id="chart_tpa_bar_${idx}"></canvas></div></div>
+              ${renderExecGaugeCard(`NPS — ${suc}`, `Meta: ${OBJ_NPS}%  ·  ${ds.length} enc.`, npsS, OBJ_NPS, 100, -100, true, true)}
+              <div class="card">
+                <div class="card-header py-2.5"><div class="card-title text-xs">Recuento por clasificación (${esc(suc)})</div></div>
+                <div class="card-body py-3"><div class="h-[155px]"><canvas id="chart_tpa_bar_${idx}"></canvas></div></div>
+              </div>
               <details class="acc">
                 <summary>Ver informe (${esc(suc)})</summary>
-                <div class="overflow-x-auto max-h-[340px]">
+                <div class="overflow-x-auto max-h-[320px]">
                   <table class="data-table">
-                    <thead><tr><th>Nombre del Suscriptor</th><th>Comentario del Cliente</th><th>Vendedor</th><th>Mes</th><th>Clasificación</th></tr></thead>
+                    <thead><tr><th>Suscriptor</th><th>Comentario</th><th>Vendedor</th><th>Mes</th><th>Clasif.</th></tr></thead>
                     <tbody>
                       ${sortedS.map(r => `
                         <tr>
-                          <td class="font-medium">${esc(r.cliente)}</td>
-                          <td>${esc(r.comentario)}</td>
+                          <td class="font-semibold">${esc(r.cliente)}</td>
+                          <td class="min-w-[180px]">${esc(r.comentario)}</td>
                           <td>${esc(r.vendedor)}</td>
                           <td>${esc(r.mesFiltro)}</td>
-                          <td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td>
+                          <td>${npsBadgeHTML(r.estadoNps)}</td>
                         </tr>
                       `).join('')}
                     </tbody>
@@ -1840,27 +2654,33 @@ function renderTabTpa() {
       </div>
     `}
 
-    <hr class="border-[#D9DADB] my-6" />
     <details class="acc">
-      <summary>📥 Ver tabla general completa y panel de alertas Scoring TPA</summary>
+      <summary>Tabla general completa y panel de alertas Scoring TPA</summary>
       <div class="p-4">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-5 items-end">
-          <div class="lg:col-span-3 grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Total</div><div class="text-2xl font-extrabold text-black">${dfSco.length}</div></div>
-            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">OK</div><div class="text-2xl font-extrabold text-black">${cantOk}</div></div>
-            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Pend.</div><div class="text-2xl font-extrabold text-[#58595B]">${cantPend}</div></div>
-            <div class="card p-3 text-center"><div class="text-xs font-semibold text-[#58595B]">Caídos</div><div class="text-2xl font-extrabold text-[#EB0A1E]">${cantCaido}</div></div>
-            <div class="card p-3 text-center border-l-4 border-[#EB0A1E]"><div class="text-xs font-semibold text-[#58595B]">% OK</div><div class="text-2xl font-extrabold text-black">${pctOk.toFixed(1)}%</div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4 items-end">
+          <div class="lg:col-span-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-2.5">
+              <div class="card p-3 text-center"><div class="text-[10px] font-bold uppercase text-[#58595B]">Total</div><div class="text-xl font-extrabold tabular">${dfSco.length}</div></div>
+              <div class="card p-3 text-center"><div class="text-[10px] font-bold uppercase text-[#58595B]">OK</div><div class="text-xl font-extrabold tabular">${cantOk}</div></div>
+              <div class="card p-3 text-center"><div class="text-[10px] font-bold uppercase text-[#58595B]">Pend.</div><div class="text-xl font-extrabold text-[#58595B] tabular">${cantPend}</div></div>
+              <div class="card p-3 text-center"><div class="text-[10px] font-bold uppercase text-[#58595B]">Caídos</div><div class="text-xl font-extrabold text-[#EB0A1E] tabular">${cantCaido}</div></div>
+              <div class="card p-3 text-center border-l-4 border-[#EB0A1E]"><div class="text-[10px] font-bold uppercase text-[#58595B]">% OK</div><div class="text-xl font-extrabold tabular">${pctOk.toFixed(1)}%</div></div>
+            </div>
+            <div class="w-full h-2.5 bg-[#ECEEEF] rounded-full overflow-hidden flex gap-0.5">
+              ${pctOk > 0 ? `<div style="width:${pctOk}%;background:#000000" title="OK ${pctOk.toFixed(1)}%"></div>` : ''}
+              ${pctPend > 0 ? `<div style="width:${pctPend}%;background:#8E9093" title="Pendiente ${pctPend.toFixed(1)}%"></div>` : ''}
+              ${pctCaido > 0 ? `<div style="width:${pctCaido}%;background:#EB0A1E" title="Caído ${pctCaido.toFixed(1)}%"></div>` : ''}
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#58595B] mb-1">🔍 Buscar Vendedor / Cliente:</label>
+            <label class="block text-[11px] font-semibold uppercase text-[#58595B] mb-1">Buscar Vendedor / Cliente</label>
             <input type="text" value="${esc(state.filters.search_tpa)}" placeholder="Escriba aquí..."
               oninput="state.filters.search_tpa=this.value; updateTpaGeneralTable();"
-              class="w-full px-3 py-2 text-sm border border-[#C4C6C8] rounded-lg" />
+              class="w-full px-3 py-2 text-[0.8rem] border border-[#CFD2D6] rounded-[0.55rem]" />
           </div>
         </div>
 
-        <h4 class="text-sm font-bold text-black mb-2">📋 Registro Detallado de Clientes (General)</h4>
+        <h4 class="text-xs font-bold uppercase tracking-wide text-[#58595B] mb-2 mt-4">Registro Detallado de Clientes (General)</h4>
         <div class="card overflow-x-auto max-h-[380px] mb-5">
           <table class="data-table">
             <thead><tr><th>Nombre del Suscriptor</th><th>Comentario del Cliente</th><th>Sucursal</th><th>Vendedor</th><th>Mes</th><th>Clasificación</th></tr></thead>
@@ -1868,21 +2688,20 @@ function renderTabTpa() {
           </table>
         </div>
 
-        <hr class="border-[#D9DADB] my-4" />
-        <h5 class="text-sm font-bold text-black mb-2">⚠️ Detalle de Operaciones Pendientes y Caídas</h5>
+        <h5 class="text-xs font-bold uppercase tracking-wide text-[#58595B] mb-2">Detalle de Operaciones Pendientes y Caídas</h5>
         ${alertas.length ? `
           <div class="card overflow-x-auto max-h-[300px]">
             <table class="data-table">
               <thead><tr><th>Vendedor</th><th>Sucursal</th><th>Cliente</th><th>Mes</th><th>Estado Scoring</th></tr></thead>
               <tbody>
                 ${alertas.map(r => {
-                  const cl = r.scoringClean.includes('caid') ? 'text-bad' : (r.scoringClean.includes('pend') ? 'text-mid' : '');
-                  return `<tr><td>${esc(r.vendedor)}</td><td>${esc(r.sucursal)}</td><td>${esc(r.cliente)}</td><td>${esc(r.mesFiltro)}</td><td class="${cl}">${esc(r.scoringRaw)}</td></tr>`;
+                  const pill = r.scoringClean.includes('caid') ? 'pill-bad' : (r.scoringClean.includes('pend') ? 'pill-mid' : 'pill-ok');
+                  return `<tr><td class="font-medium">${esc(r.vendedor)}</td><td>${esc(r.sucursal)}</td><td>${esc(r.cliente)}</td><td>${esc(r.mesFiltro)}</td><td><span class="status-pill ${pill}">${esc(r.scoringRaw)}</span></td></tr>`;
                 }).join('')}
               </tbody>
             </table>
           </div>
-        ` : `<div class="card p-4 border-l-4 border-black text-sm font-semibold text-black">🎉 ¡Excelente! No hay operaciones pendientes ni caídas en el período seleccionado.</div>`}
+        ` : `<div class="card p-4 border-l-4 border-black text-sm font-semibold text-black">No hay operaciones pendientes ni caídas en el período seleccionado.</div>`}
       </div>
     </details>
   `;
@@ -1891,12 +2710,11 @@ function renderTabTpa() {
 
   sucursales.forEach((suc, idx) => {
     const ds = valid.filter(r => r.sucursal === suc);
-    const counts = [
+    drawRecuentoBar(`chart_tpa_bar_${idx}`, [
       ds.filter(r => r.estadoNps === 'Detractor').length,
       ds.filter(r => r.estadoNps === 'Neutro').length,
       ds.filter(r => r.estadoNps === 'Promotor').length
-    ];
-    drawRecuentoBar(`chart_tpa_bar_${idx}`, `Recuento de registros (${suc})`, counts);
+    ]);
   });
 }
 
@@ -1909,47 +2727,18 @@ function updateTpaGeneralTable() {
   );
   tbody.innerHTML = list.map(r => `
     <tr>
-      <td class="font-medium">${esc(r.cliente)}</td>
-      <td>${esc(r.comentario)}</td>
+      <td class="font-semibold">${esc(r.cliente)}</td>
+      <td class="min-w-[200px]">${esc(r.comentario)}</td>
       <td>${esc(r.sucursal)}</td>
       <td>${esc(r.vendedor)}</td>
       <td>${esc(r.mesFiltro)}</td>
-      <td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td>
+      <td>${npsBadgeHTML(r.estadoNps)}</td>
     </tr>
   `).join('') || `<tr><td colspan="6" class="text-center text-[#58595B] py-4">Sin registros coincidentes.</td></tr>`;
 }
 
-// Barras horizontales NPS (Rojo: Detractor, Amarillo: Neutro, Verde: Promotor)
-function drawRecuentoBar(canvasId, title, counts) {
-  destroyChart(canvasId);
-  const maxC = Math.max(...counts, 1);
-  charts[canvasId] = new Chart(document.getElementById(canvasId), {
-    type: 'bar',
-    data: {
-      labels: ['Detractor', 'Neutro', 'Promotor'],
-      datasets: [{
-        data: counts,
-        backgroundColor: [COLORS.npsDetractor, COLORS.npsNeutro, COLORS.npsPromotor],
-        borderRadius: 3
-      }]
-    },
-    options: {
-      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: {
-        title: { display: true, text: title, font: { size: 13, weight: '700' }, color: COLORS.black },
-        legend: { display: false },
-        datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: COLORS.black, font: { weight: '700', size: 11 } }
-      },
-      scales: {
-        x: { beginAtZero: true, max: maxC * 1.25 + 1, grid: { color: '#E6E7E8' } },
-        y: { title: { display: true, text: 'Tipo de cliente' }, grid: { display: false } }
-      }
-    }
-  });
-}
-
 /* =====================================================================
- * 13. PESTAÑA 6: PLAN DE AHORRO (TASA)
+ * 14. PESTAÑA 6: PLAN DE AHORRO (TASA)
  * ===================================================================== */
 function categorizarComentario(comentario) {
   if (isEmpty(comentario)) return 'Sin comentarios';
@@ -1967,7 +2756,7 @@ function categorizarComentario(comentario) {
 function renderTabTpa26() {
   const el = document.getElementById('tab_tpa26');
   if (!state.tpa26) {
-    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>TPA26</strong>. Verifica que existan las columnas indicadas.</div>`;
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>TPA26</strong>.</div>`;
     return;
   }
   const { rows, meses, etapas } = state.tpa26;
@@ -1979,17 +2768,18 @@ function renderTabTpa26() {
     (state.filters.etapa_tpa26.length === 0 || state.filters.etapa_tpa26.includes(r.etapa))
   );
   const valid = filt.filter(r => ['Promotor','Neutro','Detractor'].includes(r.estadoNps));
+  const cntProm = valid.filter(r => r.estadoNps === 'Promotor').length;
+  const cntNeu  = valid.filter(r => r.estadoNps === 'Neutro').length;
+  const cntDet  = valid.filter(r => r.estadoNps === 'Detractor').length;
   const OBJ_NPS = 85.0;
   const npsGlobal = calcularNPSTexto(valid.map(r => r.estadoNps));
   const etapasUnicas = uniqueOrder(valid.map(r => r.etapa)).filter(e => e.toLowerCase() !== 'nan');
 
-  // Resumen por etapa
   const resumenEtapa = [];
   etapasUnicas.forEach(et => {
     const grp = valid.filter(r => r.etapa === et);
     resumenEtapa.push({
-      etapa: et,
-      total: grp.length,
+      etapa: et, total: grp.length,
       prom: grp.filter(r => r.estadoNps === 'Promotor').length,
       neu: grp.filter(r => r.estadoNps === 'Neutro').length,
       det: grp.filter(r => r.estadoNps === 'Detractor').length,
@@ -1998,53 +2788,49 @@ function renderTabTpa26() {
   });
   resumenEtapa.sort((a, b) => (Number.isFinite(b.nps) ? b.nps : -999) - (Number.isFinite(a.nps) ? a.nps : -999));
 
-  // Categorización de comentarios
   const conCom = valid.map(r => ({ ...r, motivo: categorizarComentario(r.comentario) })).filter(r => r.motivo !== 'Sin comentarios');
   const negs = conCom.filter(r => ['Detractor','Neutro'].includes(r.estadoNps)).sort((a, b) => (a.estadoNps === 'Detractor' ? 1 : 2) - (b.estadoNps === 'Detractor' ? 1 : 2));
   const poss = conCom.filter(r => r.estadoNps === 'Promotor');
 
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Período y Etapa (TPA26 - Toyota)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('mes_tpa26', 'Seleccionar Meses (TPA26):', meses, state.filters.mes_tpa26)}
-        ${renderMultiSelectHTML('etapa_tpa26', 'Seleccionar Etapa:', etapas, state.filters.etapa_tpa26)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${renderMultiSelectHTML('mes_tpa26', 'Meses (TPA26)', meses, state.filters.mes_tpa26)}
+        ${renderMultiSelectHTML('etapa_tpa26', 'Etapa del Plan', etapas, state.filters.etapa_tpa26)}
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black">📈 Encuestas de Marca (Toyota - TPA26)</h3>
-    <p class="text-sm text-[#58595B] mb-4">Métricas de satisfacción global y por etapa.</p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-      ${renderGaugeHTML('NPS Transaccional (Global)', `Objetivo: ${OBJ_NPS}%`, npsGlobal, OBJ_NPS, 100, -100, true)}
-      <div class="card p-6 border-l-4 border-[#EB0A1E] flex flex-col items-center justify-center text-center">
-        <span class="text-sm font-bold text-[#58595B]">TOTAL DE ENCUESTAS EVALUADAS</span>
-        <span class="text-5xl font-extrabold text-black mt-2">${valid.length}</span>
-      </div>
+    <div class="section-head mt-2"><h3>Encuestas de Marca — Toyota TPA26</h3></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+      ${renderExecGaugeCard('NPS Transaccional (Global)', `Meta: ${OBJ_NPS}%`, npsGlobal, OBJ_NPS, 100, -100, true)}
+      ${renderMixCard('Total de Encuestas Evaluadas', 'Todas las etapas filtradas', valid.length, cntProm, cntNeu, cntDet)}
     </div>
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h4 class="text-base font-bold text-black mb-3">📅 Evolución Histórica del NPS por Etapa</h4>
-    ${valid.length ? `<div class="card p-4 mb-6"><div class="h-[340px]"><canvas id="chart_tpa26_evo"></canvas></div></div>` : ''}
+    <div class="section-head"><h3>Evolución Histórica del NPS por Etapa</h3></div>
+    ${valid.length ? `
+      <div class="card mb-5">
+        <div class="card-header"><div><div class="card-title">Tendencia mensual de NPS según etapa</div><div class="card-subtitle">Pasá el cursor sobre un mes para comparar todas las etapas con su desglose</div></div></div>
+        <div class="card-body"><div class="h-[320px]"><canvas id="chart_tpa26_evo"></canvas></div></div>
+      </div>
+    ` : ''}
 
-    <h4 class="text-base font-bold text-black mb-3">📊 Cuadro Resumen: NPS y Tipos de Cliente por Etapa</h4>
     ${resumenEtapa.length ? `
       <div class="card overflow-x-auto mb-6">
         <table class="data-table">
           <thead>
             <tr>
               <th>Etapa del Plan</th>
-              <th>Total Encuestas</th>
-              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#2ecc71] mr-1 align-middle"></span>Promotores</th>
-              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#f1c40f] mr-1 align-middle"></span>Neutros</th>
-              <th><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#EB0A1E] mr-1 align-middle"></span>Detractores</th>
+              <th>Total</th>
+              <th><span class="inline-block w-2 h-2 rounded-full bg-[#2ecc71] mr-1.5"></span>Promotores</th>
+              <th><span class="inline-block w-2 h-2 rounded-full bg-[#f1c40f] mr-1.5"></span>Neutros</th>
+              <th><span class="inline-block w-2 h-2 rounded-full bg-[#EB0A1E] mr-1.5"></span>Detractores</th>
               <th>NPS Resultante</th>
             </tr>
           </thead>
           <tbody>
             ${resumenEtapa.map(r => `
               <tr>
-                <td class="font-medium">${esc(r.etapa)}</td>
+                <td class="font-semibold">${esc(r.etapa)}</td>
                 <td>${r.total}</td>
                 <td>${r.prom}</td>
                 <td>${r.neu}</td>
@@ -2057,49 +2843,55 @@ function renderTabTpa26() {
       </div>
     ` : `<div class="card p-5 text-sm text-[#58595B] mb-6">Sin registros para los filtros seleccionados.</div>`}
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h4 class="text-base font-bold text-black mb-3">📊 Desglose de NPS por Etapa</h4>
+    <div class="section-head"><h3>Desglose de NPS por Etapa</h3></div>
     <div class="grid grid-cols-1 ${etapasUnicas.length >= 2 ? 'md:grid-cols-2' : ''} ${etapasUnicas.length >= 3 ? 'xl:grid-cols-3' : ''} gap-4 mb-6">
       ${etapasUnicas.map((et, i) => {
         const de = valid.filter(r => r.etapa === et);
         const npsE = calcularNPSTexto(de.map(r => r.estadoNps));
         return `
           <div class="flex flex-col gap-3">
-            ${renderGaugeHTML(`NPS - ${et}`, `Objetivo: ${OBJ_NPS}%`, npsE, OBJ_NPS, 100, -100, true)}
-            <div class="card p-3"><div class="h-[220px]"><canvas id="chart_tpa26_bar_${i}"></canvas></div></div>
+            ${renderExecGaugeCard(`NPS — ${et}`, `Meta: ${OBJ_NPS}%  ·  ${de.length} enc.`, npsE, OBJ_NPS, 100, -100, true, true)}
+            <div class="card">
+              <div class="card-header py-2.5"><div class="card-title text-xs">Recuento por clasificación</div></div>
+              <div class="card-body py-3"><div class="h-[155px]"><canvas id="chart_tpa26_bar_${i}"></canvas></div></div>
+            </div>
           </div>
         `;
       }).join('')}
     </div>
 
-    <hr class="border-[#D9DADB] my-6" />
-    <h4 class="text-base font-bold text-black">🧠 Análisis de Comentarios por Tipo de Cliente</h4>
-    <p class="text-xs text-[#58595B] mb-4">Categorización automática basada en palabras clave de los comentarios registrados.</p>
+    <div class="section-head"><h3>Análisis de Comentarios por Tipo de Cliente</h3></div>
+    <p class="text-xs text-[#58595B] -mt-2 mb-4">Categorización automática Pareto por palabras clave (frecuencia y participación porcentual).</p>
     ${conCom.length ? `
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div>
-          <h5 class="text-sm font-bold text-black mb-2">Detractores y Neutros</h5>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="flex flex-col gap-3">
           ${negs.length ? `
-            <div class="card p-3 mb-3"><div class="h-[230px]"><canvas id="chart_tpa26_neg"></canvas></div></div>
+            <div class="card">
+              <div class="card-header"><div><div class="card-title">Motivos — Detractores y Neutros</div><div class="card-subtitle">${negs.length} comentarios registrados</div></div><span class="status-pill pill-bad">FOCO</span></div>
+              <div class="card-body"><div class="h-[220px]"><canvas id="chart_tpa26_neg"></canvas></div></div>
+            </div>
             <div class="card overflow-x-auto max-h-[340px]">
               <table class="data-table">
-                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario Textual</th></tr></thead>
+                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario</th></tr></thead>
                 <tbody>
-                  ${negs.map(r => `<tr><td class="font-medium">${esc(r.cliente)}</td><td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td><td>${esc(r.motivo)}</td><td>${esc(r.comentario)}</td></tr>`).join('')}
+                  ${negs.map(r => `<tr><td class="font-semibold">${esc(r.cliente)}</td><td>${npsBadgeHTML(r.estadoNps)}</td><td class="text-[#58595B] font-medium">${esc(r.motivo)}</td><td class="min-w-[180px]">${esc(r.comentario)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
-          ` : `<div class="card p-4 border-l-4 border-[#2ecc71] text-sm font-semibold">¡Excelente! No hay comentarios de detractores o neutros.</div>`}
+          ` : `<div class="card p-4 border-l-4 border-[#2ecc71] text-sm font-semibold">No hay comentarios de detractores o neutros en este período.</div>`}
         </div>
-        <div>
-          <h5 class="text-sm font-bold text-black mb-2">Promotores</h5>
+
+        <div class="flex flex-col gap-3">
           ${poss.length ? `
-            <div class="card p-3 mb-3"><div class="h-[230px]"><canvas id="chart_tpa26_pos"></canvas></div></div>
+            <div class="card">
+              <div class="card-header"><div><div class="card-title">Motivos — Promotores</div><div class="card-subtitle">${poss.length} comentarios registrados</div></div><span class="status-pill pill-ok">FORTALEZAS</span></div>
+              <div class="card-body"><div class="h-[220px]"><canvas id="chart_tpa26_pos"></canvas></div></div>
+            </div>
             <div class="card overflow-x-auto max-h-[340px]">
               <table class="data-table">
-                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario Textual</th></tr></thead>
+                <thead><tr><th>Cliente</th><th>Estado</th><th>Motivo</th><th>Comentario</th></tr></thead>
                 <tbody>
-                  ${poss.map(r => `<tr><td class="font-medium">${esc(r.cliente)}</td><td class="${badgeClassEstado(r.estadoNps)}">${esc(r.estadoNps)}</td><td>${esc(r.motivo)}</td><td>${esc(r.comentario)}</td></tr>`).join('')}
+                  ${poss.map(r => `<tr><td class="font-semibold">${esc(r.cliente)}</td><td>${npsBadgeHTML(r.estadoNps)}</td><td class="text-[#58595B] font-medium">${esc(r.motivo)}</td><td class="min-w-[180px]">${esc(r.comentario)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
@@ -2111,29 +2903,28 @@ function renderTabTpa26() {
 
   if (!valid.length) return;
 
-  // Evolución histórica por etapa
   const mesMap = new Map();
-  [...valid].sort((a, b) => a.mesNum - b.mesNum).forEach(r => {
-    if (!mesMap.has(r.mesFiltro)) mesMap.set(r.mesFiltro, r.mesNum);
-  });
+  [...valid].sort((a, b) => a.mesNum - b.mesNum).forEach(r => { if (!mesMap.has(r.mesFiltro)) mesMap.set(r.mesFiltro, r.mesNum); });
   const mesLabels = [...mesMap.keys()];
-  const lineColors = [COLORS.black, COLORS.red, COLORS.grey, COLORS.greyMid, '#2B2C2E', '#9E0715'];
+  const lineColors = [COLORS.black, COLORS.red, COLORS.grey, '#8E9093', '#2B2C2E', '#9E0715'];
 
   const datasets = etapasUnicas.map((et, i) => {
     const meta = [];
     const data = mesLabels.map(m => {
       const grp = valid.filter(r => r.mesFiltro === m && r.etapa === et);
       if (!grp.length) { meta.push(null); return null; }
-      const p = grp.filter(r => r.estadoNps === 'Promotor').length;
-      const n = grp.filter(r => r.estadoNps === 'Neutro').length;
-      const d = grp.filter(r => r.estadoNps === 'Detractor').length;
-      meta.push({ p, n, d });
+      meta.push({
+        p: grp.filter(r => r.estadoNps === 'Promotor').length,
+        n: grp.filter(r => r.estadoNps === 'Neutro').length,
+        d: grp.filter(r => r.estadoNps === 'Detractor').length
+      });
       return calcularNPSTexto(grp.map(r => r.estadoNps));
     });
     const col = lineColors[i % lineColors.length];
     return {
-      label: et, data, borderColor: col, backgroundColor: col, borderWidth: 2.5, pointRadius: 4, spanGaps: true, meta,
-      datalabels: { display: true, color: COLORS.black, font: { size: 10, weight: '700' }, align: 'top', offset: 4, formatter: v => Number.isFinite(v) ? v.toFixed(1) + '%' : '' }
+      label: et, data, borderColor: col, backgroundColor: col, borderWidth: 2.6, tension: 0.25,
+      pointRadius: 4.5, pointHoverRadius: 7, pointBorderColor: '#FFFFFF', pointBorderWidth: 1.8, spanGaps: true, meta,
+      datalabels: { display: ctx => Number.isFinite(ctx.dataset.data[ctx.dataIndex]), color: col, font: { size: 10, weight: '700' }, align: 'top', offset: 5, formatter: v => `${v.toFixed(0)}%` }
     };
   });
 
@@ -2143,61 +2934,67 @@ function renderTabTpa26() {
     data: { labels: mesLabels, datasets },
     options: {
       responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 14, right: 16 } },
       plugins: {
-        title: { display: true, text: 'Tendencia Mensual de NPS según Etapa de Plan de Ahorro', font: { size: 15, weight: '700' }, color: COLORS.black },
-        legend: { position: 'top' },
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14, font: { size: 11, weight: '600' } } },
         tooltip: {
+          ...EXEC_TOOLTIP,
           callbacks: {
             label: ctx => {
               const m = ctx.dataset.meta[ctx.dataIndex];
-              if (!m) return '';
-              return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}% (Prom: ${m.p} | Neu: ${m.n} | Det: ${m.d})`;
+              if (!m) return null;
+              return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%  (P:${m.p} · N:${m.n} · D:${m.d})`;
             }
           }
         },
         annotation: {
           annotations: {
             obj: {
-              type: 'line', yMin: OBJ_NPS, yMax: OBJ_NPS, borderColor: COLORS.red, borderWidth: 2, borderDash: [4, 4],
-              label: { display: true, content: `Objetivo (${OBJ_NPS}%)`, position: 'end', yAdjust: 14, backgroundColor: COLORS.red, color: '#FFFFFF', font: { size: 10, weight: '700' } }
+              type: 'line', yMin: OBJ_NPS, yMax: OBJ_NPS, borderColor: COLORS.red, borderWidth: 1.8, borderDash: [5, 5],
+              label: { display: true, content: `Meta ${OBJ_NPS}%`, position: 'start', yAdjust: -10, backgroundColor: COLORS.red, color: '#FFFFFF', font: { size: 9.5, weight: '700' }, borderRadius: 4, padding: 3 }
             }
           }
         }
       },
       scales: {
-        y: { min: -100, max: 115, title: { display: true, text: 'NPS (%)' }, grid: { color: ctx => ctx.tick.value === 0 ? COLORS.greyMid : '#E6E7E8', lineWidth: ctx => ctx.tick.value === 0 ? 2 : 1 } },
-        x: { title: { display: true, text: 'Mes de Encuesta' }, grid: { display: false } }
+        y: { min: -100, max: 115, border: { display: false }, grid: { color: ctx => ctx.tick.value === 0 ? '#9CA3AF' : '#ECEEEF', lineWidth: ctx => ctx.tick.value === 0 ? 1.5 : 1 }, ticks: { font: { size: 10.5 }, color: COLORS.grey, callback: v => v <= 100 ? `${v}%` : '' } },
+        x: { grid: { display: false }, border: { color: '#E2E4E7' }, ticks: { font: { size: 10.5, weight: '500' }, color: COLORS.grey } }
       }
     }
   });
 
   etapasUnicas.forEach((et, i) => {
     const de = valid.filter(r => r.etapa === et);
-    const counts = [
+    drawRecuentoBar(`chart_tpa26_bar_${i}`, [
       de.filter(r => r.estadoNps === 'Detractor').length,
       de.filter(r => r.estadoNps === 'Neutro').length,
       de.filter(r => r.estadoNps === 'Promotor').length
-    ];
-    drawRecuentoBar(`chart_tpa26_bar_${i}`, 'Recuento de registros', counts);
+    ]);
   });
 
   const drawMotivos = (cid, items, color) => {
     if (!items.length) return;
+    const cv = document.getElementById(cid);
+    if (!cv) return;
     const map = new Map();
     items.forEach(r => map.set(r.motivo, (map.get(r.motivo) || 0) + 1));
     const arr = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const total = items.length;
     const maxV = Math.max(...arr.map(x => x[1]), 1);
     destroyChart(cid);
-    charts[cid] = new Chart(document.getElementById(cid), {
+    charts[cid] = new Chart(cv, {
       type: 'bar',
-      data: { labels: arr.map(x => x[0]), datasets: [{ data: arr.map(x => x[1]), backgroundColor: color, borderRadius: 3 }] },
+      data: { labels: arr.map(x => x[0]), datasets: [{ data: arr.map(x => x[1]), backgroundColor: color, borderRadius: 5, maxBarThickness: 22 }] },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 64 } },
         plugins: {
           legend: { display: false },
-          datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: COLORS.black, font: { weight: '700', size: 11 } }
+          tooltip: { ...EXEC_TOOLTIP, callbacks: { label: ctx => `${ctx.parsed.x} menciones (${((ctx.parsed.x / total) * 100).toFixed(1)}%)` } },
+          datalabels: { display: true, anchor: 'end', align: 'end', offset: 5, color: COLORS.black, font: { weight: '700', size: 10.5 }, formatter: v => `${v}  (${((v / total) * 100).toFixed(0)}%)` }
         },
-        scales: { x: { display: false, max: maxV * 1.25 + 1 }, y: { grid: { display: false } } }
+        scales: { x: { display: false, max: maxV * 1.25 + 0.5 }, y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10.5, weight: '600' }, color: COLORS.black } } }
       }
     });
   };
@@ -2206,16 +3003,16 @@ function renderTabTpa26() {
 }
 
 /* =====================================================================
- * 14. PESTAÑA 7: MYSTERY SHOPPER
+ * 15. PESTAÑA 7: MYSTERY SHOPPER
  * ===================================================================== */
 function renderTabMystery() {
   const el = document.getElementById('tab_mystery');
   if (!state.mystery) {
-    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>Mystery26</strong>. Verifica que existan los datos o que el nombre de la hoja sea correcto.</div>`;
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se pudo cargar la hoja <strong>Mystery26</strong>.</div>`;
     return;
   }
   if (!state.mystery.ok) {
-    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se encontraron las columnas 'Proyecto', 'Punto de venta' o 'Resultado de auditoria' en la hoja <strong>Mystery26</strong>. Revise los encabezados.</div>`;
+    el.innerHTML = `<div class="card p-6 border-l-4 border-[#EB0A1E] text-sm">No se encontraron las columnas 'Proyecto', 'Punto de venta' o 'Resultado de auditoria' en <strong>Mystery26</strong>.</div>`;
     return;
   }
   const { rows, colNames, proyectos, pdvs } = state.mystery;
@@ -2227,24 +3024,61 @@ function renderTabMystery() {
     (state.filters.myst_pdv.length === 0 || state.filters.myst_pdv.includes(r.pdv))
   );
 
+  const avgAll = mean(filt.map(r => r.resNum));
+  const pdvMeans = uniqueSorted(filt.map(r => r.pdv)).map(p => ({ p, m: mean(filt.filter(r => r.pdv === p).map(r => r.resNum)) })).filter(x => Number.isFinite(x.m)).sort((a, b) => b.m - a.m);
+  const bestPdv = pdvMeans.length ? pdvMeans[0] : null;
+
   el.innerHTML = `
     <div class="sticky-filters">
-      <h4 class="text-sm font-bold text-black mb-3">🔍 Filtros de Visualización (Mystery Shopper)</h4>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        ${renderMultiSelectHTML('myst_proy', 'Seleccionar Tipo de Mystery (Proyecto):', proyectos, state.filters.myst_proy)}
-        ${renderMultiSelectHTML('myst_pdv', 'Seleccionar Punto de Venta:', pdvs, state.filters.myst_pdv)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${renderMultiSelectHTML('myst_proy', 'Tipo de Mystery (Proyecto)', proyectos, state.filters.myst_proy)}
+        ${renderMultiSelectHTML('myst_pdv', 'Punto de Venta', pdvs, state.filters.myst_pdv)}
       </div>
     </div>
 
-    <h3 class="text-lg font-bold text-black mb-3">🕵️‍♂️ Resultados de Auditoría (Mystery Shopper)</h3>
+    <div class="section-head mt-2"><h3>Resultados de Auditoría — Mystery Shopper</h3></div>
     ${filt.length ? `
-      <div class="card p-4 mb-6"><div class="h-[360px]"><canvas id="chart_mystery"></canvas></div></div>
-      <h4 class="text-base font-bold text-black mb-3">📋 Detalle de Evaluaciones</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+        <div class="card p-4 border-l-4 border-black">
+          <div class="text-[11px] font-bold uppercase text-[#58595B]">Promedio General</div>
+          <div class="text-3xl font-extrabold text-black tabular mt-1">${fmt(avgAll, 1, '%')}</div>
+        </div>
+        <div class="card p-4 border-l-4 border-[#EB0A1E]">
+          <div class="text-[11px] font-bold uppercase text-[#58595B]">Mejor Punto de Venta</div>
+          <div class="text-lg font-extrabold text-black mt-1 truncate">${bestPdv ? esc(bestPdv.p) : '-'}</div>
+          <div class="text-xs font-bold text-[#EB0A1E] tabular">${bestPdv ? bestPdv.m.toFixed(1) + '%' : ''}</div>
+        </div>
+        <div class="card p-4 border-l-4 border-[#58595B]">
+          <div class="text-[11px] font-bold uppercase text-[#58595B]">Evaluaciones Filtradas</div>
+          <div class="text-3xl font-extrabold text-black tabular mt-1">${filt.length}</div>
+        </div>
+      </div>
+
+      <div class="card mb-6">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Promedio por Punto de Venta y Proyecto</div>
+            <div class="card-subtitle">Línea punteada indica el promedio general filtrado (${fmt(avgAll, 1, '%')})</div>
+          </div>
+        </div>
+        <div class="card-body"><div class="h-[340px]"><canvas id="chart_mystery"></canvas></div></div>
+      </div>
+
+      <div class="section-head"><h4>Detalle de Evaluaciones</h4></div>
       <div class="card overflow-x-auto">
         <table class="data-table">
           <thead><tr><th>${esc(colNames.proy)}</th><th>${esc(colNames.pdv)}</th><th>${esc(colNames.res)}</th></tr></thead>
           <tbody>
-            ${filt.map(r => `<tr><td>${esc(r.proyecto)}</td><td>${esc(r.pdv)}</td><td class="font-semibold">${r.resRaw ? esc(r.resRaw) : '-'}</td></tr>`).join('')}
+            ${filt.map(r => `
+              <tr>
+                <td class="font-medium">${esc(r.proyecto)}</td>
+                <td class="font-semibold">${esc(r.pdv)}</td>
+                <td class="whitespace-nowrap">
+                  <span class="font-bold mr-2 tabular">${r.resRaw ? esc(r.resRaw) : '-'}</span>
+                  ${Number.isFinite(r.resNum) ? `<span class="mini-bar-track"><span class="mini-bar-fill" style="width:${Math.min(100,Math.max(0,r.resNum))}%;background:${r.resNum>=avgAll?'#000000':'#EB0A1E'}"></span></span>` : ''}
+                </td>
+              </tr>
+            `).join('')}
           </tbody>
         </table>
       </div>
@@ -2260,12 +3094,12 @@ function renderTabMystery() {
   const datasets = proyLabels.map((pr, i) => {
     const data = pdvLabels.map(pdv => {
       const m = mean(filt.filter(r => r.pdv === pdv && r.proyecto === pr).map(r => r.resNum));
-      if (Number.isFinite(m) && m * 1.2 > maxVal) maxVal = m * 1.2;
+      if (Number.isFinite(m) && m * 1.15 > maxVal) maxVal = m * 1.15;
       return Number.isFinite(m) ? m : null;
     });
     return {
-      label: pr, data, backgroundColor: palette[i % palette.length], borderRadius: 3,
-      datalabels: { display: true, anchor: 'end', align: 'top', offset: 2, color: COLORS.black, font: { weight: '700', size: 11 }, formatter: v => Number.isFinite(v) ? v.toFixed(1) + '%' : '' }
+      label: pr, data, backgroundColor: palette[i % palette.length], borderRadius: { topLeft: 6, topRight: 6 }, maxBarThickness: 38,
+      datalabels: { display: ctx => Number.isFinite(ctx.dataset.data[ctx.dataIndex]), anchor: 'end', align: 'top', offset: 3, color: COLORS.black, font: { weight: '700', size: 10 }, formatter: v => `${v.toFixed(1)}%` }
     };
   });
 
@@ -2275,127 +3109,132 @@ function renderTabMystery() {
     data: { labels: pdvLabels, datasets },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
       plugins: {
-        title: { display: true, text: 'Promedio de Resultado de Auditoría por Punto de Venta y Proyecto', font: { size: 15, weight: '700' }, color: COLORS.black },
-        legend: { position: 'top' }
+        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, padding: 14, font: { size: 11, weight: '600' } } },
+        tooltip: { ...EXEC_TOOLTIP, callbacks: { label: ctx => Number.isFinite(ctx.parsed.y) ? `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` : null } },
+        annotation: Number.isFinite(avgAll) ? {
+          annotations: {
+            avgLine: {
+              type: 'line', yMin: avgAll, yMax: avgAll, borderColor: COLORS.red, borderWidth: 1.6, borderDash: [5, 5],
+              label: { display: true, content: `Prom. ${avgAll.toFixed(1)}%`, position: 'end', yAdjust: -10, backgroundColor: COLORS.red, color: '#FFFFFF', font: { size: 9.5, weight: '700' }, borderRadius: 4, padding: 3 }
+            }
+          }
+        } : {}
       },
       scales: {
-        y: { beginAtZero: true, max: Math.ceil(maxVal), title: { display: true, text: 'Resultado Promedio (%)' }, grid: { color: '#E6E7E8' } },
-        x: { title: { display: true, text: 'Punto de Venta' }, grid: { display: false } }
+        y: { beginAtZero: true, max: Math.ceil(maxVal + 6), border: { display: false }, grid: { color: '#ECEEEF' }, ticks: { font: { size: 10.5 }, color: COLORS.grey, callback: v => v <= 100 ? `${v}%` : '' } },
+        x: { grid: { display: false }, border: { color: '#E2E4E7' }, ticks: { font: { size: 11, weight: '600' }, color: COLORS.black } }
       }
     }
   });
 }
 
 /* =====================================================================
- * 15. PESTAÑA 8: CRITERIOS DE PUNTAJE DEP
+ * 16. PESTAÑA 8: CRITERIOS DE PUNTAJE DEP
  * ===================================================================== */
 function renderTabCriterios() {
   document.getElementById('tab_criterios').innerHTML = `
-    <h3 class="text-lg font-bold text-black">📋 Criterios de puntaje DEP</h3>
-    <p class="text-sm text-[#58595B] mt-1 mb-4">Resumen de las métricas, puntajes máximos otorgados y porcentajes de alcance para objetivos y comisiones.</p>
-    <hr class="border-[#D9DADB] mb-6" />
+    <div class="section-head mt-2"><h3>Criterios de Puntaje DEP</h3></div>
+    <p class="text-sm text-[#58595B] -mt-1 mb-5">Resumen de métricas, puntajes máximos otorgados y escalas de alcance para objetivos y comisiones.</p>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Ventas 0km -->
-      <div class="card p-5 border-t-4 border-black">
-        <h4 class="text-base font-bold text-black mb-4">🚗 Ventas Convencional (0km)</h4>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="card p-5" style="border-top:4px solid #000000">
+        <h4 class="text-base font-extrabold text-black mb-4 tracking-tight">Ventas Convencional (0km)</h4>
 
-        <div class="text-sm font-bold text-black">1. Sales Satisfaction Index (SSI) — <span class="text-[#EB0A1E]">4,5 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">1. Sales Satisfaction Index (SSI)</span><span class="status-pill pill-bad">4,5 ptos</span></div>
         <table class="dep-table">
-          <thead><tr><th>% de Alcance (SSI YTD)</th><th>% Cantidad de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <thead><tr><th>% Alcance (SSI YTD)</th><th>% Encuestas</th><th>% Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≥ 95,6%</td><td>≥ % Promedio RED</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 95,6%</td><td>≥ % Promedio RED</td><td class="font-extrabold">100%</td></tr>
             <tr><td>≥ 95,6%</td><td>&lt; % Promedio RED</td><td>75%</td></tr>
             <tr><td>95,6% &gt; X ≥ 95%</td><td>≥ % Promedio RED</td><td>75%</td></tr>
             <tr><td>95,6% &gt; X ≥ 95%</td><td>&lt; % Promedio RED</td><td>50%</td></tr>
             <tr><td>95% &gt; X ≥ 94,5%</td><td>≥ % Promedio RED</td><td>50%</td></tr>
             <tr><td>95% &gt; X ≥ 94,5%</td><td>&lt; % Promedio RED</td><td>25%</td></tr>
-            <tr><td>&lt; 94,5%</td><td>-</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&lt; 94,5%</td><td>-</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
 
-        <div class="text-sm font-bold text-black">2. Net Promoter Score (NPS) — <span class="text-[#EB0A1E]">1,2 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">2. Net Promoter Score (NPS)</span><span class="status-pill pill-bad">1,2 ptos</span></div>
         <table class="dep-table">
-          <thead><tr><th>% de Alcance (NPS YTD)</th><th>% de Puntos</th></tr></thead>
+          <thead><tr><th>% Alcance (NPS YTD)</th><th>% Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≥ 87%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 87%</td><td class="font-extrabold">100%</td></tr>
             <tr><td>82% &lt; X ≤ 87%</td><td>50%</td></tr>
-            <tr><td>&lt; 82%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&lt; 82%</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
 
-        <div class="text-sm font-bold text-black">3. Índice de Contención de Quejas (ICQ) — <span class="text-[#EB0A1E]">1,5 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">3. Contención de Quejas (ICQ)</span><span class="status-pill pill-bad">1,5 ptos</span></div>
         <table class="dep-table">
-          <thead><tr><th>Estado (ICQ Ventas)</th><th>% de Puntos</th></tr></thead>
+          <thead><tr><th>Estado (ICQ Ventas)</th><th>% Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≤ 0,05</td><td class="font-bold">100%</td></tr>
+            <tr><td>≤ 0,05</td><td class="font-extrabold">100%</td></tr>
             <tr><td>0,05 a 0,15</td><td>75%</td></tr>
             <tr><td>0,15 a 0,30</td><td>50%</td></tr>
-            <tr><td>&gt; 0,30</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&gt; 0,30</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Usados UCT -->
-      <div class="card p-5 border-t-4 border-[#58595B]">
-        <h4 class="text-base font-bold text-black mb-4">🚙 Usados Certificados (UCT)</h4>
+      <div class="card p-5" style="border-top:4px solid #58595B">
+        <h4 class="text-base font-extrabold text-black mb-4 tracking-tight">Usados Certificados (UCT)</h4>
 
-        <div class="text-sm font-bold text-black">1. Sales Satisfaction Index (SSI) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">1. Sales Satisfaction Index (SSI)</span><span class="status-pill pill-bad">0,8 ptos</span></div>
         <table class="dep-table">
-          <thead><tr><th>Rdo. SSI YTD</th><th>Cant. de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <thead><tr><th>Rdo. SSI YTD</th><th>Cant. Encuestas</th><th>% Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≥ 94,5%</td><td>≥ 30%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 94,5%</td><td>≥ 30%</td><td class="font-extrabold">100%</td></tr>
             <tr><td>≥ 94,5%</td><td>30% - 25%</td><td>75%</td></tr>
             <tr><td>94,5% - 89%</td><td>≥ 30%</td><td>75%</td></tr>
             <tr><td>94,5% - 89%</td><td>30% - 25%</td><td>50%</td></tr>
-            <tr><td>&lt; 89%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&lt; 89%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
-        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4">Superar el 89% en el SSI YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4 leading-relaxed">Superar el 89% en el SSI YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
 
-        <div class="text-sm font-bold text-black">2. Net Promoter Score (NPS) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">2. Net Promoter Score (NPS)</span><span class="status-pill pill-bad">0,8 ptos</span></div>
         <table class="dep-table">
-          <thead><tr><th>Rdo. NPS YTD</th><th>Cant. de Encuestas</th><th>% de Puntos</th></tr></thead>
+          <thead><tr><th>Rdo. NPS YTD</th><th>Cant. Encuestas</th><th>% Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≥ 89%</td><td>≥ 30%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 89%</td><td>≥ 30%</td><td class="font-extrabold">100%</td></tr>
             <tr><td>≥ 89%</td><td>30% - 25%</td><td>75%</td></tr>
             <tr><td>89% - 84%</td><td>≥ 30%</td><td>75%</td></tr>
             <tr><td>89% - 84%</td><td>30% - 25%</td><td>50%</td></tr>
-            <tr><td>&lt; 84%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&lt; 84%</td><td>&lt; 25%</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
-        <p class="text-[11px] italic text-[#58595B] -mt-3">Superar el 84% en el NPS YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 leading-relaxed">Superar el 84% en el NPS YTD y tener un mínimo del 25% de respuestas sobre base de clientes de UCT es condición necesaria para recibir puntaje.</p>
       </div>
 
-      <!-- TPA -->
-      <div class="card p-5 border-t-4 border-[#EB0A1E]">
-        <h4 class="text-base font-bold text-black mb-4">📘 Toyota Plan de Ahorro (TPA)</h4>
+      <div class="card p-5" style="border-top:4px solid #EB0A1E">
+        <h4 class="text-base font-extrabold text-black mb-4 tracking-tight">Toyota Plan de Ahorro (TPA)</h4>
 
-        <div class="text-sm font-bold text-black">1. Índice de Contención de Quejas (ICQ) — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">1. Contención de Quejas (ICQ)</span><span class="status-pill pill-bad">0,8 ptos</span></div>
         <table class="dep-table">
           <thead><tr><th>ICQ</th><th>PUNTOS</th></tr></thead>
           <tbody>
-            <tr><td>≤ 0,10</td><td class="font-bold">100%</td></tr>
+            <tr><td>≤ 0,10</td><td class="font-extrabold">100%</td></tr>
             <tr><td>0,10 &lt; ICQ ≤ 0,30</td><td>75%</td></tr>
             <tr><td>0,30 &lt; ICQ ≤ 0,60</td><td>50%</td></tr>
-            <tr><td>&gt; 0,60</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&gt; 0,60</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
-        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4">Condición para Puntuar: Generar al menos 300 suscripciones anuales (evaluado mensualmente).</p>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 mb-4 leading-relaxed">Condición para Puntuar: Generar al menos 300 suscripciones anuales (evaluado mensualmente).</p>
 
-        <div class="text-sm font-bold text-black">2. NPS Transaccional — <span class="text-[#EB0A1E]">0,8 ptos</span></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-black">2. NPS Transaccional</span><span class="status-pill pill-bad">0,8 ptos</span></div>
         <table class="dep-table">
           <thead><tr><th>NPS</th><th>Puntos</th></tr></thead>
           <tbody>
-            <tr><td>≥ 85%</td><td class="font-bold">100%</td></tr>
+            <tr><td>≥ 85%</td><td class="font-extrabold">100%</td></tr>
             <tr><td>80% - 84,99%</td><td>75%</td></tr>
             <tr><td>75% - 79,99%</td><td>50%</td></tr>
             <tr><td>70% - 74,99%</td><td>25%</td></tr>
-            <tr><td>&lt; 70%</td><td class="text-[#EB0A1E] font-bold">0%</td></tr>
+            <tr><td>&lt; 70%</td><td class="text-[#EB0A1E] font-extrabold">0%</td></tr>
           </tbody>
         </table>
-        <p class="text-[11px] italic text-[#58595B] -mt-3">Mínimo de respuestas: Carteras ≥ 2.000 clientes (17/mes). Carteras &lt; 2.000 clientes (8/mes).</p>
+        <p class="text-[11px] italic text-[#58595B] -mt-3 leading-relaxed">Mínimo de respuestas: Carteras ≥ 2.000 clientes (17/mes). Carteras &lt; 2.000 clientes (8/mes).</p>
       </div>
     </div>
   `;
